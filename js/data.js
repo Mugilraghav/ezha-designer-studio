@@ -572,29 +572,4 @@ window.EZHA_GALLERY = [
   }
 ];
 
-window.EZHA_TESTIMONIALS = [
-  {
-    quote: {
-      en: "I brought a plain maroon saree to Ezha in Karur. They added delicate Aari work and stitched a gorgeous bridal blouse that fit perfectly on the first trial.",
-      ta: "கரூர் ஏழா ஸ்டுடியோவில் என் பிளைன் புடவைக்கு மிக அழகான ஆரி பிளவுஸ் தைத்துத் தந்தார்கள். முதல் முறையே சரியாகப் பொருந்தியது."
-    },
-    name: "Divya Raghavan",
-    occasion: { en: "Bride • Karur", ta: "மணப்பெண் • கரூர்" }
-  },
-  {
-    quote: {
-      en: "Being able to see the same blouse design in royal blue, emerald, and maroon helped me choose my reception colour in minutes.",
-      ta: "ஒரே பிளவுஸ் வடிவமைப்பைப் பல நிறங்களில் பார்க்க முடிந்ததால் என் வரவேற்பு நிறத்தை எளிதாகத் தேர்ந்தெடுத்தேன்."
-    },
-    name: "Lavanya Subramanian",
-    occasion: { en: "Custom Blouse • Coimbatore", ta: "மணப்பெண் பிளவுஸ் • கோயம்புத்தூர்" }
-  },
-  {
-    quote: {
-      en: "We ordered a Royal Luxury 22K gold coin bridal blouse for my sister's wedding. Everything was clear, honest, and delivered right on time.",
-      ta: "என் தங்கையின் திருமணத்திற்கு 22K தங்க நாணய பிளவுஸ் ஆர்டர் செய்தோம். சரியான நேரத்திலும் நேர்மையான தகவலுடனும் கொடுத்தார்கள்."
-    },
-    name: "Shruti Venkat",
-    occasion: { en: "Royal Luxury • Trichy", ta: "ராயல் லக்ஸரி • திருச்சி" }
-  }
-];
+window.EZHA_TESTIMONIALS = [];

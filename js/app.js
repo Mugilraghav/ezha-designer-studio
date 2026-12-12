@@ -751,10 +751,17 @@
   }
 
   function renderModalReviews(dress) {
+    const section = document.getElementById("modal-dress-reviews");
     const container = document.getElementById("modal-reviews-list");
-    if (!container) return;
+    if (!section || !container) return;
     const allReviews = window.EZHA_TESTIMONIALS || [];
-    const matched = dress.reviews && dress.reviews.length ? dress.reviews : allReviews.slice(0, 2);
+    const matched = dress.reviews && dress.reviews.length ? dress.reviews : allReviews;
+    if (!matched || matched.length === 0) {
+      section.hidden = true;
+      container.innerHTML = "";
+      return;
+    }
+    section.hidden = false;
     container.innerHTML = "";
     matched.forEach((rev) => {
       const box = document.createElement("div");
