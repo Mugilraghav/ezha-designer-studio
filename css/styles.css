@@ -4338,3 +4338,116 @@ textarea {
   color: var(--color-teal-dark) !important;
   font-weight: 600;
 }
+
+/* ==========================================================================
+   IN-SECTION COLLECTIONS PAGINATION (AUTO-SCALES AS NEW ITEMS ARE UPLOADED)
+   ========================================================================== */
+.collections-pagination {
+  margin-top: 2.1rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--color-gold-line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem 0.9rem;
+}
+
+.collections-pagination[hidden] {
+  display: none;
+}
+
+.page-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 40px;
+  padding: 0.45rem 1.05rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-gold);
+  background: var(--color-paper);
+  color: var(--color-maroon);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition), border-color var(--transition), transform var(--transition);
+}
+
+.page-nav-btn:hover:not(:disabled) {
+  background: var(--color-maroon);
+  color: var(--color-ivory);
+  border-color: var(--color-maroon);
+  transform: translateY(-1px);
+}
+
+.page-nav-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.page-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.page-num-btn {
+  min-width: 40px;
+  height: 40px;
+  padding-inline: 0.55rem;
+  border-radius: 50%;
+  border: 1px solid var(--color-gold-line);
+  background: var(--color-paper);
+  color: var(--color-text);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  transition: background var(--transition), color var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+.page-num-btn:hover:not(.is-active) {
+  border-color: var(--color-maroon);
+  color: var(--color-maroon);
+}
+
+.page-num-btn.is-active {
+  background: var(--color-maroon);
+  color: var(--color-ivory);
+  border-color: var(--color-maroon);
+  box-shadow: var(--shadow-soft);
+}
+
+.page-ellipsis {
+  padding-inline: 0.2rem;
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.page-status {
+  width: 100%;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 480px) {
+  .collections-pagination {
+    gap: 0.5rem;
+  }
+  .page-nav-btn {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.8rem;
+    min-height: 38px;
+  }
+  .page-num-btn {
+    min-width: 36px;
+    height: 36px;
+    font-size: 0.82rem;
+  }
+}

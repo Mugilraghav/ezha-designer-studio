@@ -10,12 +10,15 @@
     saved: "ezha_saved_dresses"
   };
 
+  const COLLECTIONS_PAGE_SIZE = 8;
+
   const state = {
     lang: localStorage.getItem(STORAGE_KEYS.lang) || "en",
     activeCategory: "all",
     activeOccasion: "all",
     activeFabric: "all",
     activeColor: "all",
+    collectionPage: 1,
     galleryFilter: "all",
     heroIndex: 0,
     heroPaused: false,
@@ -197,6 +200,7 @@
       if (!collectionsEl) return;
       e.preventDefault();
       state.activeCategory = cfg.ctaCategory || "Festive";
+      state.collectionPage = 1;
       renderCategories();
       renderLookbook();
       collectionsEl.scrollIntoView({ behavior: "smooth" });
@@ -469,6 +473,7 @@
         `;
         btn.addEventListener("click", () => {
           state.activeCategory = cat.id;
+          state.collectionPage = 1;
           renderCategories();
           renderLookbook();
         });
@@ -528,6 +533,7 @@
       btn.setAttribute("aria-pressed", String(active));
       btn.addEventListener("click", () => {
         state.activeColor = clr.id;
+        state.collectionPage = 1;
         renderColorSwatches();
         renderLookbook();
       });
@@ -545,6 +551,86 @@
     });
   }
 
+  function buildPageSequence(current, total) {
+    if (total <= 7) {
+      return Array.from({ length: total }, (_, idx) => idx + 1);
+    }
+    const pages = new Set([1, 2, current - 1, current, current + 1, total - 1, total]);
+    const sorted = Array.from(pages)
+      .filter((p) => p >= 1 && p <= total)
+      .sort((a, b) => a - b);
+    const result = [];
+    for (let i = 0; i < sorted.length; i += 1) {
+      if (i > 0 && sorted[i] - sorted[i - 1] > 1) {
+        result.push("...");
+      }
+      result.push(sorted[i]);
+    }
+    return result;
+  }
+
+  function navigateCollectionsPage(targetPage) {
+    state.collectionPage = targetPage;
+    renderLookbook();
+    const section = document.getElementById("collections");
+    if (section && section.getBoundingClientRect().top < 40) {
+      section.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function renderCollectionsPagination(totalItems, totalPages, startIdx, endIdx) {
+    const navEl = document.getElementById("collections-pagination");
+    const prevBtn = document.getElementById("collections-prev-btn");
+    const nextBtn = document.getElementById("collections-next-btn");
+    const numbersEl = document.getElementById("collections-page-numbers");
+    const statusEl = document.getElementById("collections-page-status");
+    if (!navEl || !prevBtn || !nextBtn || !numbersEl || !statusEl) return;
+
+    if (totalItems === 0) {
+      navEl.hidden = true;
+      return;
+    }
+
+    navEl.hidden = false;
+    prevBtn.disabled = state.collectionPage <= 1;
+    nextBtn.disabled = state.collectionPage >= totalPages;
+
+    prevBtn.onclick = () => {
+      if (state.collectionPage > 1) navigateCollectionsPage(state.collectionPage - 1);
+    };
+    nextBtn.onclick = () => {
+      if (state.collectionPage < totalPages) navigateCollectionsPage(state.collectionPage + 1);
+    };
+
+    numbersEl.innerHTML = "";
+    buildPageSequence(state.collectionPage, totalPages).forEach((entry) => {
+      if (entry === "...") {
+        const dots = document.createElement("span");
+        dots.className = "page-ellipsis";
+        dots.textContent = "…";
+        dots.setAttribute("aria-hidden", "true");
+        numbersEl.appendChild(dots);
+        return;
+      }
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isCurrent = entry === state.collectionPage;
+      btn.className = `page-num-btn${isCurrent ? " is-active" : ""}`;
+      btn.textContent = String(entry);
+      btn.setAttribute("aria-label", `Collections page ${entry}`);
+      if (isCurrent) btn.setAttribute("aria-current", "page");
+      btn.addEventListener("click", () => {
+        if (entry !== state.collectionPage) navigateCollectionsPage(entry);
+      });
+      numbersEl.appendChild(btn);
+    });
+
+    statusEl.textContent =
+      state.lang === "ta"
+        ? `பக்கம் ${state.collectionPage} / ${totalPages} • ${startIdx + 1}–${endIdx} (${totalItems})`
+        : `Page ${state.collectionPage} of ${totalPages} • Showing ${startIdx + 1}–${endIdx} of ${totalItems}`;
+  }
+
   function renderLookbook() {
     const grid = document.getElementById("lookbook-grid");
     const emptyEl = document.getElementById("empty-state");
@@ -552,16 +638,23 @@
     if (!grid || !emptyEl || !countEl) return;
 
     const filtered = getFilteredDresses();
+    const totalItems = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / COLLECTIONS_PAGE_SIZE));
+    state.collectionPage = Math.min(Math.max(1, state.collectionPage), totalPages);
+
+    const startIdx = (state.collectionPage - 1) * COLLECTIONS_PAGE_SIZE;
+    const endIdx = Math.min(startIdx + COLLECTIONS_PAGE_SIZE, totalItems);
+    const pageItems = filtered.slice(startIdx, endIdx);
 
     countEl.textContent =
       state.lang === "ta"
-        ? `${filtered.length} ஆடைகள்`
-        : `${filtered.length} ${filtered.length === 1 ? "piece" : "pieces"}`;
+        ? `${totalItems} ஆடைகள்`
+        : `${totalItems} ${totalItems === 1 ? "piece" : "pieces"}`;
 
     grid.innerHTML = "";
-    emptyEl.hidden = filtered.length > 0;
+    emptyEl.hidden = totalItems > 0;
 
-    filtered.forEach((dress) => {
+    pageItems.forEach((dress) => {
       const isSaved = state.savedIds.includes(dress.id);
       const waMsg = `Vanakkam Ezha Designer Studio Karur! I am interested in "${loc(dress.name)}" (${dress.code}, ${dress.fabric}). Could you share custom options and timelines?`;
 
@@ -626,6 +719,7 @@
       grid.appendChild(card);
     });
 
+    renderCollectionsPagination(totalItems, totalPages, startIdx, endIdx);
     initDirectionalReveals();
   }
 
@@ -1325,6 +1419,7 @@
         const pill = e.target.closest("[data-filter-cat]");
         if (!pill) return;
         state.activeCategory = pill.dataset.filterCat;
+        state.collectionPage = 1;
         renderCategories();
         renderLookbook();
         document.getElementById("collections").scrollIntoView({ behavior: "smooth" });
@@ -1337,18 +1432,21 @@
     if (catSelect) {
       catSelect.addEventListener("change", (e) => {
         state.activeCategory = e.target.value;
+        state.collectionPage = 1;
         renderLookbook();
       });
     }
     if (occSelect) {
       occSelect.addEventListener("change", (e) => {
         state.activeOccasion = e.target.value;
+        state.collectionPage = 1;
         renderLookbook();
       });
     }
     if (fabSelect) {
       fabSelect.addEventListener("change", (e) => {
         state.activeFabric = e.target.value;
+        state.collectionPage = 1;
         renderLookbook();
       });
     }
@@ -1358,6 +1456,7 @@
       state.activeOccasion = "all";
       state.activeFabric = "all";
       state.activeColor = "all";
+      state.collectionPage = 1;
       if (catSelect) catSelect.value = "all";
       if (occSelect) occSelect.value = "all";
       if (fabSelect) fabSelect.value = "all";

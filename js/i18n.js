@@ -129,6 +129,8 @@ window.EZHA_I18N = {
     "filters.allColors": "All",
     "filters.reset": "Reset filters",
     "filters.showAll": "Show All Pieces",
+    "pagination.prev": "Previous",
+    "pagination.next": "Next",
 
     "order.kicker": "Simple 3-Step Order",
     "order.title": "How to Order",
@@ -353,6 +355,8 @@ window.EZHA_I18N = {
     "filters.allColors": "அனைத்தும்",
     "filters.reset": "வடிகட்டி நீக்கு",
     "filters.showAll": "அனைத்தையும் காட்டு",
+    "pagination.prev": "முந்தைய",
+    "pagination.next": "அடுத்து",
 
     "order.kicker": "எளிய 3 படிகள்",
     "order.title": "ஆர்டர் செய்வது எப்படி",
