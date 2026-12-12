@@ -119,6 +119,7 @@ window.EZHA_I18N = {
       "Browse by style, occasion, fabric, or colour. Save your favourites or tap any piece to see more photos and message us directly.",
     "collections.empty": "No pieces match these filters. Try clearing one filter or message us for a custom design.",
     "collections.requestCustom": "Ask for a Custom Design",
+    "collections.royalCta": "Royal Premium Collections →",
 
     "filters.collection": "Collection",
     "filters.occasion": "Occasion",
@@ -348,6 +349,7 @@ window.EZHA_I18N = {
     "collections.lead": "நிகழ்ச்சி, துணி வகை அல்லது நிறம் வாரியாகப் பார்த்துப் பிடித்தவற்றைச் சேமியுங்கள்.",
     "collections.empty": "பொருந்தும் ஆடைகள் இல்லை. வடிகட்டியை மாற்றிப் பார்க்கவும்.",
     "collections.requestCustom": "புதிய வடிவமைப்பு கேட்க",
+    "collections.royalCta": "ராயல் பிரீமியம் தொகுப்புகள் →",
 
     "filters.collection": "தொகுப்பு வகை",
     "filters.occasion": "நிகழ்ச்சி",

@@ -4441,6 +4441,19 @@ textarea {
   flex: 0 1 280px;
 }
 
+.collections-royal-cta {
+  margin-top: 1.15rem;
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 480px) {
+  .collections-royal-cta .btn {
+    width: 100%;
+    max-width: 320px;
+  }
+}
+
 @media (max-width: 480px) {
   .collections-pagination {
     gap: 0.5rem;
