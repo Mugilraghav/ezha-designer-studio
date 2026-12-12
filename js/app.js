@@ -1,0 +1,1307 @@
+/* ==========================================================================
+   Ezha Designer Studio (Karur) — Multi-Page Lookbook & Interactive Engine
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  const STORAGE_KEYS = {
+    lang: "ezha_lang",
+    saved: "ezha_saved_dresses"
+  };
+
+  const state = {
+    lang: localStorage.getItem(STORAGE_KEYS.lang) || "en",
+    activeCategory: "all",
+    activeOccasion: "all",
+    activeFabric: "all",
+    activeColor: "all",
+    galleryFilter: "all",
+    heroIndex: 0,
+    heroPaused: false,
+    heroTimer: null,
+    activeDressId: null,
+    activeSize: "Custom Tailored",
+    activePairingNote: "",
+    activeMcColorId: "maroon",
+    savedIds: loadSavedIds()
+  };
+
+  function loadSavedIds() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.saved);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function persistSavedIds() {
+    try {
+      localStorage.setItem(STORAGE_KEYS.saved, JSON.stringify(state.savedIds));
+    } catch {
+      // Ignore quota errors
+    }
+  }
+
+  function getOwnerItems(target) {
+    if (!window.EZHA_STORAGE) return [];
+    return window.EZHA_STORAGE.getCustomItems().filter((item) => item.target === target);
+  }
+
+  function getRoyalPieces() {
+    const base = [...getOwnerItems("royal"), ...(window.EZHA_ROYAL_COLLECTION || [])];
+    return window.EZHA_STORAGE ? window.EZHA_STORAGE.applyOverrides(base) : base;
+  }
+
+  function getCollectionPieces() {
+    const base = [...getOwnerItems("collections"), ...(window.EZHA_DRESSES || [])];
+    return window.EZHA_STORAGE ? window.EZHA_STORAGE.applyOverrides(base) : base;
+  }
+
+  function getAllCatalogPieces() {
+    return [...getRoyalPieces(), ...getCollectionPieces()];
+  }
+
+  function findPieceById(id) {
+    return getAllCatalogPieces().find((p) => p.id === id);
+  }
+
+  function t(key) {
+    const dict = window.EZHA_I18N[state.lang] || window.EZHA_I18N.en;
+    return dict[key] || window.EZHA_I18N.en[key] || key;
+  }
+
+  function loc(obj) {
+    if (!obj) return "";
+    if (typeof obj === "string") return obj;
+    return obj[state.lang] || obj.en || "";
+  }
+
+  function buildWhatsappUrl(message) {
+    return `https://wa.me/${window.EZHA_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
+  }
+
+  function buildMailtoUrl(subject, body) {
+    return `mailto:${window.EZHA_CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+
+  function jumpToEnquiryForm(dressValue, prefillMessage) {
+    const contactEl = document.getElementById("contact");
+    if (!contactEl) {
+      window.location.href = "index.html#contact";
+      return;
+    }
+    const select = document.getElementById("inq-dress");
+    if (select && dressValue) {
+      if (!Array.from(select.options).some((o) => o.value === dressValue)) {
+        const opt = document.createElement("option");
+        opt.value = dressValue;
+        opt.textContent = dressValue;
+        select.appendChild(opt);
+      }
+      select.value = dressValue;
+    }
+    const msgEl = document.getElementById("inq-message");
+    if (msgEl && prefillMessage) {
+      msgEl.value = prefillMessage;
+    }
+    contactEl.scrollIntoView({ behavior: "smooth" });
+    window.setTimeout(() => {
+      const nameInput = document.getElementById("inq-name");
+      if (nameInput) nameInput.focus();
+    }, 350);
+  }
+
+  /* ==================== DIRECTIONAL SCROLL REVEAL ==================== */
+  let lastScrollY = window.scrollY;
+  let revealTicking = false;
+
+  function initDirectionalReveals() {
+    const targets = document.querySelectorAll(
+      "[data-reveal], .dress-card, .royal-card, .stage-card, .service-card, .step-card, .testimonial-card"
+    );
+    const vh = window.innerHeight || 800;
+    targets.forEach((el) => {
+      el.setAttribute("data-reveal", "");
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= vh * 0.96) {
+        el.classList.remove("reveal-hidden-below");
+        el.classList.add("reveal-visible");
+      } else {
+        el.classList.remove("reveal-visible");
+        el.classList.add("reveal-hidden-below");
+      }
+    });
+  }
+
+  function updateDirectionalReveals() {
+    revealTicking = false;
+    const currentY = window.scrollY;
+    const scrollingDown = currentY >= lastScrollY;
+    lastScrollY = currentY;
+    const vh = window.innerHeight || 800;
+
+    document.querySelectorAll("[data-reveal]").forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (scrollingDown) {
+        if (rect.top < vh * 0.94) {
+          el.classList.remove("reveal-hidden-below");
+          el.classList.add("reveal-visible");
+        }
+      } else {
+        // Keep everything in or above the viewport static when scrolling up;
+        // only re-arm elements once well below the viewport so they rise again on next scroll down.
+        if (rect.top > vh + 80) {
+          el.classList.remove("reveal-visible");
+          el.classList.add("reveal-hidden-below");
+        } else {
+          el.classList.remove("reveal-hidden-below");
+          el.classList.add("reveal-visible");
+        }
+      }
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!revealTicking) {
+        revealTicking = true;
+        window.requestAnimationFrame(updateDirectionalReveals);
+      }
+    },
+    { passive: true }
+  );
+
+  const WA_ICON_SVG = '<svg class="wa-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.08c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.18-4.95-4.38-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.26-.29.58-.36.77-.36.19 0 .38 0 .55.01.18.01.42-.07.66.5.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.15.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>';
+
+  /* ==================== FESTIVE BANNER ==================== */
+  function renderFestiveBanner() {
+    const banner = document.getElementById("festive-banner");
+    const customCfg = window.EZHA_STORAGE ? window.EZHA_STORAGE.getBannerConfig() : null;
+    const cfg = customCfg || window.EZHA_CONFIG.festiveBanner;
+    if (!banner || !cfg || !cfg.enabled) {
+      if (banner) banner.hidden = true;
+      return;
+    }
+    banner.hidden = false;
+    document.getElementById("festive-badge").textContent = loc(cfg.badge);
+    document.getElementById("festive-text").textContent = loc(cfg.text);
+    const cta = document.getElementById("festive-cta");
+    cta.textContent = loc(cfg.ctaText);
+    cta.setAttribute("href", "index.html#collections");
+    cta.onclick = (e) => {
+      const collectionsEl = document.getElementById("collections");
+      if (!collectionsEl) return;
+      e.preventDefault();
+      state.activeCategory = cfg.ctaCategory || "Festive";
+      renderCategories();
+      renderLookbook();
+      collectionsEl.scrollIntoView({ behavior: "smooth" });
+    };
+  }
+
+  /* ==================== I18N STATIC TEXT ==================== */
+  function applyStaticTranslations() {
+    document.documentElement.lang = state.lang === "ta" ? "ta" : "en";
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      const val = t(key);
+      if (val.includes("<br")) {
+        el.innerHTML = val;
+      } else {
+        el.textContent = val;
+      }
+    });
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      const isMatch = btn.dataset.lang === state.lang;
+      btn.classList.toggle("is-active", isMatch);
+      btn.setAttribute("aria-pressed", String(isMatch));
+    });
+  }
+
+  /* ==================== HERO CAROUSEL ==================== */
+  function renderHeroSlides() {
+    const slidesContainer = document.getElementById("hero-slides");
+    const dotsContainer = document.getElementById("hero-dots");
+    if (!slidesContainer || !dotsContainer) return;
+
+    const slides = window.EZHA_HERO_SLIDES;
+    const firstSlideEl = slidesContainer.querySelector(".hero-slide");
+
+    if (slidesContainer.children.length === 1 && slides.length > 1) {
+      slides.slice(1).forEach((slide, idx) => {
+        const clone = firstSlideEl.cloneNode(true);
+        clone.classList.remove("is-active");
+        clone.dataset.slideIndex = String(idx + 1);
+        clone.setAttribute("aria-hidden", "true");
+        const h1 = clone.querySelector("h1.hero-title");
+        if (h1) {
+          const p = document.createElement("p");
+          p.className = h1.className;
+          p.setAttribute("data-i18n", h1.getAttribute("data-i18n"));
+          p.innerHTML = h1.innerHTML;
+          h1.replaceWith(p);
+        }
+        const img = clone.querySelector("img");
+        img.src = slide.image;
+        img.alt = loc(slide.title);
+        img.removeAttribute("fetchpriority");
+        slidesContainer.appendChild(clone);
+      });
+    }
+
+    Array.from(slidesContainer.children).forEach((slideEl, idx) => {
+      const data = slides[idx];
+      if (!data) return;
+      const isCurrent = idx === state.heroIndex;
+      slideEl.classList.toggle("is-active", isCurrent);
+      slideEl.setAttribute("aria-hidden", String(!isCurrent));
+      const kicker = slideEl.querySelector(".hero-piece-card__kicker");
+      const name = slideEl.querySelector(".hero-piece-card__name");
+      const meta = slideEl.querySelector(".hero-piece-card__meta");
+      const btn = slideEl.querySelector(".hero-piece-card__btn");
+      if (kicker) kicker.textContent = loc(data.kicker);
+      if (name) name.textContent = loc(data.title);
+      if (meta) meta.textContent = loc(data.meta);
+      if (btn) {
+        btn.dataset.dressId = data.dressId;
+        btn.onclick = () => openDressModal(data.dressId);
+      }
+    });
+
+    dotsContainer.innerHTML = "";
+    slides.forEach((slide, idx) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = `hero-dot${idx === state.heroIndex ? " is-active" : ""}`;
+      dot.setAttribute("role", "tab");
+      dot.setAttribute("aria-selected", String(idx === state.heroIndex));
+      dot.setAttribute("aria-label", `${loc(slide.title)}`);
+      dot.addEventListener("click", () => goToSlide(idx));
+      dotsContainer.appendChild(dot);
+    });
+  }
+
+  function goToSlide(index) {
+    const total = window.EZHA_HERO_SLIDES.length;
+    state.heroIndex = (index + total) % total;
+    Array.from(document.querySelectorAll(".hero-slide")).forEach((el, i) => {
+      const isCurrent = i === state.heroIndex;
+      el.classList.toggle("is-active", isCurrent);
+      el.setAttribute("aria-hidden", String(!isCurrent));
+    });
+    Array.from(document.querySelectorAll(".hero-dot")).forEach((dot, i) => {
+      dot.classList.toggle("is-active", i === state.heroIndex);
+      dot.setAttribute("aria-selected", String(i === state.heroIndex));
+    });
+  }
+
+  function startHeroAutoplay() {
+    if (!document.getElementById("hero-carousel")) return;
+    stopHeroAutoplay();
+    if (state.heroPaused) return;
+    state.heroTimer = window.setInterval(() => {
+      goToSlide(state.heroIndex + 1);
+    }, 6000);
+  }
+
+  function stopHeroAutoplay() {
+    if (state.heroTimer) {
+      clearInterval(state.heroTimer);
+      state.heroTimer = null;
+    }
+  }
+
+  /* ==================== THE ROYAL LUXURY COLLECTION ==================== */
+  function renderRoyalCollection() {
+    const grid = document.getElementById("royal-showcase-grid");
+    if (!grid) return;
+    grid.innerHTML = "";
+
+    getRoyalPieces().forEach((piece) => {
+      const waMsg = `Vanakkam Ezha Designer Studio Karur! I am asking about "${loc(piece.name)}" (${piece.code}) from THE ROYAL LUXURY COLLECTION.`;
+      const card = document.createElement("article");
+      card.className = "royal-card";
+      card.innerHTML = `
+        <div class="royal-card__media" role="button" tabindex="0" aria-label="View details for ${loc(piece.name)}">
+          <img src="${piece.images[0].src}" alt="${piece.images[0].alt || loc(piece.name)}" loading="lazy" width="720" height="900" />
+          ${
+            piece.goldBadge
+              ? `<span class="royal-card__gold-badge${piece.usesRealGoldCoins ? " royal-card__gold-badge--coin" : ""}">${loc(piece.goldBadge)}</span>`
+              : ""
+          }
+        </div>
+        <div class="royal-card__body">
+          <span class="royal-card__code">${piece.code} • ${piece.fabric}</span>
+          <h3 class="royal-card__title">${loc(piece.name)}</h3>
+          <p class="royal-card__desc">${loc(piece.shortDesc)}</p>
+          <p class="royal-card__meta">${loc(piece.workType)}</p>
+          <div class="royal-card__actions">
+            <button type="button" class="btn btn-royal-gold" data-royal-view="${piece.id}">
+              ${state.lang === "ta" ? "விவரம் பார்க்க" : "View Details"}
+            </button>
+            <a
+              href="${buildWhatsappUrl(waMsg)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-whatsapp"
+              aria-label="WhatsApp enquiry for ${loc(piece.name)}"
+            >
+              ${WA_ICON_SVG} <span>WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      `;
+
+      const media = card.querySelector(".royal-card__media");
+      media.addEventListener("click", () => openDressModal(piece.id));
+      media.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openDressModal(piece.id);
+        }
+      });
+      card.querySelector("[data-royal-view]").addEventListener("click", () => openDressModal(piece.id));
+      grid.appendChild(card);
+    });
+  }
+
+  /* ==================== MULTI-COLOUR DESIGN COLLECTION ==================== */
+  function renderMulticolorSection() {
+    const mc = window.EZHA_MULTICOLOR_BLOUSE;
+    const swatchList = document.getElementById("mc-swatch-list");
+    if (!mc || !swatchList) return;
+
+    const activeVariant = mc.variants.find((v) => v.id === state.activeMcColorId) || mc.variants[0];
+
+    const activeImg = document.getElementById("mc-active-img");
+    activeImg.src = activeVariant.image;
+    activeImg.alt = `${loc(mc.designName)} in ${loc(activeVariant.name)}`;
+    document.getElementById("mc-active-badge").textContent = loc(activeVariant.name);
+    document.getElementById("mc-active-title").textContent =
+      state.lang === "ta"
+        ? `${loc(mc.designName)} — ${loc(activeVariant.name)}`
+        : `Thamarai Bridal Blouse in ${loc(activeVariant.name)}`;
+    document.getElementById("mc-active-desc").textContent = `${t("multi.designDesc")} ${loc(activeVariant.pairingTip)}`;
+
+    const waMsg = `Vanakkam Ezha Designer Studio Karur! I would like to ask about the ${loc(mc.designName)} (${mc.code}) in ${loc(activeVariant.name)}.`;
+    document.getElementById("mc-wa-btn").href = buildWhatsappUrl(waMsg);
+
+    document.getElementById("mc-form-btn").onclick = () => {
+      jumpToEnquiryForm(
+        `${loc(mc.designName)} (${mc.code})`,
+        `Preferred Silk Colour: ${loc(activeVariant.name)}. Please share custom blouse tailoring & Aari details.`
+      );
+    };
+
+    swatchList.innerHTML = "";
+    mc.variants.forEach((variant) => {
+      const isSelected = variant.id === activeVariant.id;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `mc-swatch-pill${isSelected ? " is-active" : ""}`;
+      btn.setAttribute("role", "radio");
+      btn.setAttribute("aria-checked", String(isSelected));
+      btn.innerHTML = `
+        <span class="mc-swatch-dot" style="background:${variant.hex}" aria-hidden="true"></span>
+        <span>${loc(variant.name)}</span>
+      `;
+      btn.addEventListener("click", () => {
+        state.activeMcColorId = variant.id;
+        renderMulticolorSection();
+      });
+      swatchList.appendChild(btn);
+    });
+  }
+
+  /* ==================== CATEGORIES & FILTERS ==================== */
+  function renderCategories() {
+    const container = document.getElementById("category-cards");
+    if (!container) return;
+    container.innerHTML = "";
+
+    const pieces = getCollectionPieces();
+    window.EZHA_CATEGORIES.forEach((cat) => {
+      const count =
+        cat.id === "all"
+          ? pieces.length
+          : pieces.filter((d) => d.category === cat.id).length;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `category-card${state.activeCategory === cat.id ? " is-active" : ""}`;
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(state.activeCategory === cat.id));
+      btn.innerHTML = `
+        <span class="category-card__icon" aria-hidden="true">${cat.icon}</span>
+        <span class="category-card__name">${t(cat.key)}</span>
+        <span class="category-card__count">${count} ${count === 1 ? "piece" : "pieces"}</span>
+      `;
+      btn.addEventListener("click", () => {
+        state.activeCategory = cat.id;
+        renderCategories();
+        renderLookbook();
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  function populateFilterControls() {
+    const occasionSelect = document.getElementById("filter-occasion");
+    const fabricSelect = document.getElementById("filter-fabric");
+    if (!occasionSelect || !fabricSelect) return;
+
+    const pieces = getCollectionPieces();
+    const occasions = Array.from(new Set(pieces.map((d) => d.occasion).filter(Boolean)));
+    const fabrics = Array.from(new Set(pieces.map((d) => d.fabric).filter(Boolean)));
+
+    occasionSelect.innerHTML = `<option value="all">${t("filters.allOccasions")}</option>`;
+    occasions.forEach((occ) => {
+      const opt = document.createElement("option");
+      opt.value = occ;
+      opt.textContent = occ;
+      occasionSelect.appendChild(opt);
+    });
+    occasionSelect.value = state.activeOccasion;
+
+    fabricSelect.innerHTML = `<option value="all">${t("filters.allFabrics")}</option>`;
+    fabrics.forEach((fab) => {
+      const opt = document.createElement("option");
+      opt.value = fab;
+      opt.textContent = fab;
+      fabricSelect.appendChild(opt);
+    });
+    fabricSelect.value = state.activeFabric;
+
+    renderColorSwatches();
+  }
+
+  function renderColorSwatches() {
+    const container = document.getElementById("color-swatches");
+    if (!container) return;
+    container.innerHTML = "";
+
+    window.EZHA_COLOR_OPTIONS.forEach((clr) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const active = state.activeColor === clr.id;
+      if (clr.id === "all") {
+        btn.className = `swatch-btn swatch-btn--all${active ? " is-active" : ""}`;
+        btn.textContent = loc(clr.label);
+      } else {
+        btn.className = `swatch-btn${active ? " is-active" : ""}`;
+        btn.style.backgroundColor = clr.hex;
+        btn.title = loc(clr.label);
+        btn.setAttribute("aria-label", loc(clr.label));
+      }
+      btn.setAttribute("aria-pressed", String(active));
+      btn.addEventListener("click", () => {
+        state.activeColor = clr.id;
+        renderColorSwatches();
+        renderLookbook();
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  function getFilteredDresses() {
+    return getCollectionPieces().filter((dress) => {
+      if (state.activeCategory !== "all" && dress.category !== state.activeCategory) return false;
+      if (state.activeOccasion !== "all" && dress.occasion !== state.activeOccasion) return false;
+      if (state.activeFabric !== "all" && dress.fabric !== state.activeFabric) return false;
+      if (state.activeColor !== "all" && dress.color !== state.activeColor) return false;
+      return true;
+    });
+  }
+
+  function renderLookbook() {
+    const grid = document.getElementById("lookbook-grid");
+    const emptyEl = document.getElementById("empty-state");
+    const countEl = document.getElementById("results-count");
+    if (!grid || !emptyEl || !countEl) return;
+
+    const filtered = getFilteredDresses();
+
+    countEl.textContent =
+      state.lang === "ta"
+        ? `${filtered.length} ஆடைகள்`
+        : `${filtered.length} ${filtered.length === 1 ? "piece" : "pieces"}`;
+
+    grid.innerHTML = "";
+    emptyEl.hidden = filtered.length > 0;
+
+    filtered.forEach((dress) => {
+      const isSaved = state.savedIds.includes(dress.id);
+      const waMsg = `Vanakkam Ezha Designer Studio Karur! I am interested in "${loc(dress.name)}" (${dress.code}, ${dress.fabric}). Could you share custom options and timelines?`;
+
+      const card = document.createElement("article");
+      card.className = "dress-card";
+      card.innerHTML = `
+        <div class="dress-card__media" role="button" tabindex="0" aria-label="Preview ${loc(dress.name)} photo">
+          <img src="${dress.images[0].src}" alt="${dress.images[0].alt || loc(dress.name)}" loading="lazy" width="600" height="800" />
+          <span class="dress-card__cat-tag">${dress.category}</span>
+          <button
+            type="button"
+            class="dress-card__save-btn${isSaved ? " is-saved" : ""}"
+            aria-label="${isSaved ? "Remove from saved shortlist" : "Save dress to enquire shortlist"}"
+            aria-pressed="${String(isSaved)}"
+            data-save-id="${dress.id}"
+          >
+            ${isSaved ? "♥" : "♡"}
+          </button>
+        </div>
+        <div class="dress-card__body">
+          <span class="dress-card__fabric">${dress.fabric} • ${dress.color}</span>
+          <h3 class="dress-card__title">${loc(dress.name)}</h3>
+          <p class="dress-card__desc">${loc(dress.shortDesc)}</p>
+          <div class="dress-card__actions">
+            <button type="button" class="btn btn-primary dress-card__view-btn" data-view-id="${dress.id}">
+              ${state.lang === "ta" ? "விவரம் & அளவு" : "View Details"}
+            </button>
+            <a
+              href="${buildWhatsappUrl(waMsg)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-whatsapp dress-card__wa-btn"
+              aria-label="Enquire about ${loc(dress.name)} on WhatsApp"
+            >
+              ${WA_ICON_SVG} <span>WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      `;
+
+      const media = card.querySelector(".dress-card__media");
+      media.addEventListener("click", (e) => {
+        if (e.target.closest("[data-save-id]")) return;
+        openDressModal(dress.id);
+      });
+      media.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openDressModal(dress.id);
+        }
+      });
+
+      card.querySelector("[data-save-id]").addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleSavedDress(dress.id);
+      });
+
+      card.querySelector("[data-view-id]").addEventListener("click", () => {
+        openDressModal(dress.id);
+      });
+
+      grid.appendChild(card);
+    });
+
+    initDirectionalReveals();
+  }
+
+  /* ==================== DRESS DETAIL MODAL (MULTIPLE ANGLES + COLOURS & MATCHING SAREES) ==================== */
+  function openDressModal(dressId) {
+    const dress = findPieceById(dressId);
+    if (!dress) return;
+
+    state.activeDressId = dress.id;
+    state.activeSize = (dress.sizes && dress.sizes[0]) || "Custom Tailored";
+    state.activePairingNote = "";
+
+    const modal = document.getElementById("dress-modal");
+    const zoomStage = document.getElementById("detail-zoom-stage");
+    const mainImg = document.getElementById("detail-main-img");
+    const anglesPanel = document.getElementById("detail-panel-angles");
+    const colorsPanel = document.getElementById("detail-panel-colors");
+    const tabAngles = document.getElementById("detail-tab-angles");
+    const tabColors = document.getElementById("detail-tab-colors");
+
+    if (!modal || !zoomStage || !mainImg) return;
+
+    zoomStage.classList.remove("is-zoomed");
+    mainImg.style.transformOrigin = "center center";
+    mainImg.src = dress.images[0].src;
+    mainImg.alt = dress.images[0].alt || loc(dress.name);
+
+    // Tab 1: Multiple Blouse Angles
+    anglesPanel.innerHTML = "";
+    dress.images.forEach((imgObj, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `detail-thumb-btn${idx === 0 ? " is-active" : ""}`;
+      btn.setAttribute("aria-label", `View ${imgObj.label || `Angle ${idx + 1}`}`);
+      btn.innerHTML = `
+        <img src="${imgObj.src}" alt="" />
+        <span>${imgObj.label || `Angle ${idx + 1}`}</span>
+      `;
+      btn.addEventListener("click", () => {
+        zoomStage.classList.remove("is-zoomed");
+        mainImg.src = imgObj.src;
+        mainImg.alt = imgObj.alt || loc(dress.name);
+        anglesPanel.querySelectorAll(".detail-thumb-btn").forEach((b, i) => {
+          b.classList.toggle("is-active", i === idx);
+        });
+      });
+      anglesPanel.appendChild(btn);
+    });
+
+    // Tab 2: Multiple Colour Options with Matching Sarees
+    const pairings = dress.colorPairings && dress.colorPairings.length ? dress.colorPairings : [];
+    colorsPanel.innerHTML = "";
+    if (pairings.length === 0) {
+      tabColors.hidden = true;
+    } else {
+      tabColors.hidden = false;
+      pairings.forEach((pair, idx) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `pairing-card${idx === 0 ? " is-active" : ""}`;
+        card.innerHTML = `
+          <img src="${pair.src}" alt="${pair.colorName} blouse" />
+          <img src="${pair.sareeImg || pair.src}" alt="Matching saree for ${pair.colorName}" />
+          <div class="pairing-card__info">
+            <span class="pairing-card__name">
+              <span class="mc-swatch-dot" style="background:${pair.hex || "#7B1E2B"}; width:11px; height:11px;"></span>
+              ${pair.colorName}
+            </span>
+            <span class="pairing-card__saree">${pair.sareeMatch}</span>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          zoomStage.classList.remove("is-zoomed");
+          mainImg.src = pair.src;
+          mainImg.alt = `${loc(dress.name)} in ${pair.colorName} — ${pair.sareeMatch}`;
+          state.activePairingNote = `${pair.colorName} (${pair.sareeMatch})`;
+          colorsPanel.querySelectorAll(".pairing-card").forEach((c, i) => {
+            c.classList.toggle("is-active", i === idx);
+          });
+          updateModalEnquiryLinks(dress);
+        });
+        colorsPanel.appendChild(card);
+      });
+    }
+
+    // Reset to Angles tab on open
+    tabAngles.classList.add("is-active");
+    tabColors.classList.remove("is-active");
+    anglesPanel.hidden = false;
+    colorsPanel.hidden = true;
+
+    tabAngles.onclick = () => {
+      tabAngles.classList.add("is-active");
+      tabColors.classList.remove("is-active");
+      anglesPanel.hidden = false;
+      colorsPanel.hidden = true;
+    };
+
+    tabColors.onclick = () => {
+      tabColors.classList.add("is-active");
+      tabAngles.classList.remove("is-active");
+      colorsPanel.hidden = false;
+      anglesPanel.hidden = true;
+    };
+
+    document.getElementById("modal-dress-category").textContent =
+      dress.usesRealGoldCoins !== undefined ? "Royal Luxury" : dress.category;
+    document.getElementById("modal-dress-code").textContent = dress.code;
+    document.getElementById("modal-dress-name").textContent = loc(dress.name);
+    document.getElementById("modal-dress-desc").textContent = loc(dress.shortDesc);
+    document.getElementById("modal-dress-fabric").textContent = `${dress.fabric} (${dress.color})`;
+    document.getElementById("modal-dress-work").textContent = loc(dress.workType);
+
+    const goldRow = document.getElementById("modal-gold-row");
+    if (dress.goldSpec) {
+      goldRow.hidden = false;
+      document.getElementById("modal-dress-gold").textContent = loc(dress.goldSpec);
+    } else {
+      goldRow.hidden = true;
+    }
+
+    document.getElementById("modal-dress-sizes").textContent = (dress.sizes || ["Custom Tailored"]).join(", ");
+    document.getElementById("modal-dress-custom").textContent = loc(dress.customization);
+    document.getElementById("modal-dress-timeline").textContent = loc(dress.timeline);
+
+    const sizeContainer = document.getElementById("detail-size-chips");
+    sizeContainer.innerHTML = "";
+    (dress.sizes || ["Custom Tailored"]).forEach((size) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = `size-chip${size === state.activeSize ? " is-active" : ""}`;
+      chip.textContent = size;
+      chip.addEventListener("click", () => {
+        state.activeSize = size;
+        sizeContainer.querySelectorAll(".size-chip").forEach((c) => {
+          c.classList.toggle("is-active", c.textContent === size);
+        });
+        updateModalEnquiryLinks(dress);
+      });
+      sizeContainer.appendChild(chip);
+    });
+
+    updateModalEnquiryLinks(dress);
+    updateModalSaveButton(dress.id);
+    renderModalReviews(dress);
+
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    document.getElementById("close-dress-modal").focus();
+  }
+
+  function renderModalReviews(dress) {
+    const container = document.getElementById("modal-reviews-list");
+    if (!container) return;
+    const allReviews = window.EZHA_TESTIMONIALS || [];
+    const matched = dress.reviews && dress.reviews.length ? dress.reviews : allReviews.slice(0, 2);
+    container.innerHTML = "";
+    matched.forEach((rev) => {
+      const box = document.createElement("div");
+      box.className = "detail-review-item";
+      box.innerHTML = `
+        <div class="detail-review-item__stars" aria-label="5 out of 5 stars">★★★★★</div>
+        <p>“${loc(rev.quote)}”</p>
+        <span>${rev.name} • ${loc(rev.occasion)}</span>
+      `;
+      container.appendChild(box);
+    });
+  }
+
+  function updateModalEnquiryLinks(dress) {
+    const pairingLine = state.activePairingNote ? `\n• Colour & Saree Match: ${state.activePairingNote}` : "";
+    const waText = `Vanakkam Ezha Designer Studio Karur!\nI would like to ask about:\n• Piece: ${loc(dress.name)} (${dress.code})\n• Fabric: ${dress.fabric}\n• Preferred Size: ${state.activeSize}${pairingLine}\n\nPlease share custom options and dates.`;
+    const emailSubject = `Enquiry: ${loc(dress.name)} (${dress.code})`;
+    const emailBody = `Vanakkam Ezha Designer Studio Karur Team,\n\nI am interested in:\n\nPiece: ${loc(dress.name)} (${dress.code})\nFabric: ${dress.fabric}\nPreferred Size: ${state.activeSize}${pairingLine}\n\nPlease share custom options and timelines.\n\nThank you!`;
+
+    document.getElementById("modal-wa-btn").href = buildWhatsappUrl(waText);
+    document.getElementById("modal-email-btn").href = buildMailtoUrl(emailSubject, emailBody);
+  }
+
+  function updateModalSaveButton(dressId) {
+    const btn = document.getElementById("modal-save-btn");
+    const isSaved = state.savedIds.includes(dressId);
+    btn.innerHTML = isSaved
+      ? `♥ <span>${t("detail.savedPiece")}</span>`
+      : `♡ <span>${t("detail.savePiece")}</span>`;
+    btn.onclick = () => {
+      toggleSavedDress(dressId);
+      updateModalSaveButton(dressId);
+    };
+  }
+
+  function closeDressModal() {
+    const modal = document.getElementById("dress-modal");
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.style.overflow = "";
+    state.activeDressId = null;
+  }
+
+  function setupDetailZoom() {
+    const stage = document.getElementById("detail-zoom-stage");
+    const img = document.getElementById("detail-main-img");
+    if (!stage || !img) return;
+
+    stage.addEventListener("click", () => {
+      stage.classList.toggle("is-zoomed");
+    });
+
+    stage.addEventListener("mousemove", (e) => {
+      if (!stage.classList.contains("is-zoomed")) return;
+      const rect = stage.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      img.style.transformOrigin = `${x}% ${y}%`;
+    });
+
+    stage.addEventListener("mouseleave", () => {
+      img.style.transformOrigin = "center center";
+    });
+  }
+
+  /* ==================== SAVED TO ENQUIRE SHORTLIST ==================== */
+  function toggleSavedDress(dressId) {
+    const exists = state.savedIds.includes(dressId);
+    state.savedIds = exists
+      ? state.savedIds.filter((id) => id !== dressId)
+      : [...state.savedIds, dressId];
+    persistSavedIds();
+    updateSavedBadge();
+    renderLookbook();
+    renderSavedDrawer();
+  }
+
+  function updateSavedBadge() {
+    const badge = document.getElementById("saved-count-badge");
+    if (badge) badge.textContent = String(state.savedIds.length);
+  }
+
+  function renderSavedDrawer() {
+    const listEl = document.getElementById("saved-list");
+    const footerEl = document.getElementById("saved-drawer-footer");
+    if (!listEl || !footerEl) return;
+
+    const savedDresses = state.savedIds
+      .map((id) => findPieceById(id))
+      .filter(Boolean);
+
+    listEl.innerHTML = "";
+    if (savedDresses.length === 0) {
+      listEl.innerHTML = `<p style="color: var(--color-text-muted); font-size: 0.92rem;">${t("saved.empty")}</p>`;
+      footerEl.hidden = true;
+      return;
+    }
+
+    footerEl.hidden = false;
+    savedDresses.forEach((dress) => {
+      const row = document.createElement("div");
+      row.className = "saved-item";
+      row.innerHTML = `
+        <img src="${dress.images[0].src}" alt="${loc(dress.name)}" />
+        <div>
+          <strong>${loc(dress.name)}</strong>
+          <span>${dress.code} • ${dress.fabric}</span>
+        </div>
+        <button type="button" class="saved-remove-btn" aria-label="Remove ${loc(dress.name)}">&times;</button>
+      `;
+      row.querySelector(".saved-remove-btn").addEventListener("click", () => toggleSavedDress(dress.id));
+      listEl.appendChild(row);
+    });
+
+    const summaryLines = savedDresses
+      .map((d, i) => `${i + 1}. ${loc(d.name)} (${d.code} — ${d.fabric})`)
+      .join("\n");
+
+    const waAllText = `Vanakkam Ezha Designer Studio Karur!\nI saved these designs from your lookbook and would like to ask about custom options & dates:\n\n${summaryLines}`;
+    const emailSubject = `Saved List (${savedDresses.length} Ezha Designs)`;
+    const emailBody = `Vanakkam Ezha Designer Studio Karur Team,\n\nI would like to ask about these saved designs:\n\n${summaryLines}\n\nThank you!`;
+
+    document.getElementById("saved-wa-all").href = buildWhatsappUrl(waAllText);
+    document.getElementById("saved-email-all").href = buildMailtoUrl(emailSubject, emailBody);
+  }
+
+  /* ==================== GALLERY & TESTIMONIALS ==================== */
+  function renderGallery() {
+    const container = document.getElementById("masonry-gallery");
+    if (!container) return;
+    const items = window.EZHA_GALLERY.filter((item) =>
+      state.galleryFilter === "all" ? true : item.group === state.galleryFilter
+    );
+
+    container.innerHTML = "";
+    items.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "masonry-item";
+      btn.innerHTML = `
+        <img src="${item.image}" alt="${loc(item.caption)}" loading="lazy" />
+        <div class="masonry-item__caption">
+          <span class="masonry-item__tag">${loc(item.tag)}</span>
+          <strong class="masonry-item__title">${loc(item.caption)}</strong>
+        </div>
+      `;
+      btn.addEventListener("click", () => openLightbox(item));
+      container.appendChild(btn);
+    });
+  }
+
+  function openLightbox(item) {
+    const modal = document.getElementById("lightbox-modal");
+    if (!modal) return;
+    document.getElementById("lightbox-img").src = item.image;
+    document.getElementById("lightbox-img").alt = loc(item.caption);
+    document.getElementById("lightbox-tag").textContent = loc(item.tag);
+    document.getElementById("lightbox-caption").textContent = loc(item.caption);
+    document.getElementById("lightbox-enquire").onclick = () => {
+      modal.hidden = true;
+      document.body.style.overflow = "";
+      const msg = document.getElementById("inq-message");
+      if (msg) msg.value = `Interested in a design like: "${loc(item.caption)}"`;
+    };
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function renderTestimonials() {
+    const grid = document.getElementById("testimonials-grid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    window.EZHA_TESTIMONIALS.forEach((item) => {
+      const card = document.createElement("article");
+      card.className = "testimonial-card";
+      card.innerHTML = `
+        <div class="testimonial-stars" aria-label="5 out of 5 stars">★★★★★</div>
+        <p class="testimonial-quote">“${loc(item.quote)}”</p>
+        <div class="testimonial-author">
+          <strong>${item.name}</strong>
+          <span>${loc(item.occasion)}</span>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  /* ==================== ENQUIRY FORM ==================== */
+  function populateDressDropdown() {
+    const select = document.getElementById("inq-dress");
+    if (!select) return;
+    const current = select.value;
+    select.innerHTML = `
+      <option value="Custom Consultation">${t("form.customOption")}</option>
+      <option value="Royal Luxury Custom Creation">Royal Luxury Custom Creation (22K Gold Coin / Kanchipuram)</option>
+      <option value="Signature Plain Saree + Aari + Custom Blouse">Signature Plain Saree + Aari + Custom Blouse</option>
+    `;
+    getAllCatalogPieces().forEach((d) => {
+      const opt = document.createElement("option");
+      opt.value = `${loc(d.name)} (${d.code})`;
+      opt.textContent = `${loc(d.name)} — ${d.code}`;
+      select.appendChild(opt);
+    });
+    if (current && Array.from(select.options).some((o) => o.value === current)) {
+      select.value = current;
+    }
+  }
+
+  function getFormData() {
+    return {
+      name: document.getElementById("inq-name").value.trim(),
+      phone: document.getElementById("inq-phone").value.trim(),
+      dress: document.getElementById("inq-dress").value,
+      occasion: document.getElementById("inq-occasion").value,
+      neededBy: document.getElementById("inq-date").value || "Flexible",
+      message: document.getElementById("inq-message").value.trim() || "Please share fabric & custom options."
+    };
+  }
+
+  function validateForm(data) {
+    const feedback = document.getElementById("form-feedback");
+    const nameInput = document.getElementById("inq-name");
+    const phoneInput = document.getElementById("inq-phone");
+    const digitsCount = data.phone.replace(/\D/g, "").length;
+    const isNameValid = data.name.length > 0;
+    const isPhoneValid = digitsCount >= 7;
+
+    nameInput.setAttribute("aria-invalid", String(!isNameValid));
+    phoneInput.setAttribute("aria-invalid", String(!isPhoneValid));
+
+    if (!isNameValid || !isPhoneValid) {
+      feedback.hidden = false;
+      feedback.classList.add("is-error");
+      feedback.textContent =
+        state.lang === "ta"
+          ? "தயவுசெய்து உங்கள் பெயர் மற்றும் சரியான தொலைபேசி எண்ணை (குறைந்தது 7 இலக்கங்கள்) உள்ளிடவும்."
+          : "Please enter your name and a valid phone / WhatsApp number (at least 7 digits) so our Karur studio can reach you.";
+      return false;
+    }
+    feedback.classList.remove("is-error");
+    return true;
+  }
+
+  function setupEnquiryForm() {
+    const form = document.getElementById("enquiry-form");
+    if (!form) return;
+    const feedback = document.getElementById("form-feedback");
+    const waBtn = document.getElementById("form-whatsapp-btn");
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = getFormData();
+      if (!validateForm(data)) return;
+
+      const subject = `Ezha Karur Studio Enquiry — ${data.dress} (${data.name})`;
+      const body = `Vanakkam Ezha Designer Studio Karur,\n\nName: ${data.name}\nPhone/WhatsApp: ${data.phone}\nOutfit / Service: ${data.dress}\nOccasion: ${data.occasion}\nNeeded By: ${data.neededBy}\n\nNotes:\n${data.message}`;
+
+      feedback.hidden = false;
+      feedback.textContent =
+        state.lang === "ta"
+          ? "உங்கள் மின்னஞ்சல் செயலி திறக்கப்படுகிறது!"
+          : `Opening your email app for "${data.dress}". You can also send via WhatsApp below.`;
+
+      window.location.href = buildMailtoUrl(subject, body);
+    });
+
+    waBtn.addEventListener("click", () => {
+      const data = getFormData();
+      if (!validateForm(data)) return;
+
+      const waText = `Vanakkam Ezha Designer Studio Karur!\nName: ${data.name}\nPhone: ${data.phone}\nOutfit/Service: ${data.dress}\nOccasion: ${data.occasion}\nNeeded By: ${data.neededBy}\nNotes: ${data.message}`;
+
+      feedback.hidden = false;
+      feedback.textContent =
+        state.lang === "ta"
+          ? "உங்கள் வாட்ஸ்அப் செய்தி தயாராகிவிட்டது!"
+          : "Opening WhatsApp with your enquiry details!";
+
+      window.open(buildWhatsappUrl(waText), "_blank", "noopener,noreferrer");
+    });
+  }
+
+  /* ==================== SIGNATURE PAGE INTERACTIVE BUILDER ==================== */
+  function setupSignatureBuilder() {
+    const btnWa = document.getElementById("sig-builder-wa");
+    const btnEmail = document.getElementById("sig-builder-email");
+    if (!btnWa || !btnEmail) return;
+
+    function getComboSummary() {
+      const saree = document.getElementById("sig-saree-select").value;
+      const aari = document.getElementById("sig-aari-select").value;
+      const blouse = document.getElementById("sig-blouse-select").value;
+      const notes = document.getElementById("sig-notes").value.trim();
+      return { saree, aari, blouse, notes };
+    }
+
+    function updateBuilderLinks() {
+      const c = getComboSummary();
+      const text = `Vanakkam Ezha Designer Studio Karur!\nI want to design a Signature Bridal Set:\n1. Plain Saree: ${c.saree}\n2. Aari Embroidery: ${c.aari}\n3. Custom Blouse: ${c.blouse}${c.notes ? `\nNotes: ${c.notes}` : ""}`;
+      btnWa.href = buildWhatsappUrl(text);
+      btnEmail.href = buildMailtoUrl("Signature Bridal Set Enquiry (Plain Saree + Aari + Blouse)", text);
+    }
+
+    ["sig-saree-select", "sig-aari-select", "sig-blouse-select", "sig-notes"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("input", updateBuilderLinks);
+    });
+    updateBuilderLinks();
+  }
+
+  /* ==================== EVENT WIRING & INIT ==================== */
+  function bindEvents() {
+    const dismissBtn = document.getElementById("dismiss-banner-btn");
+    if (dismissBtn) {
+      dismissBtn.addEventListener("click", () => {
+        document.getElementById("festive-banner").hidden = true;
+      });
+    }
+
+    const menuBtn = document.getElementById("mobile-menu-btn");
+    const mobileDrawer = document.getElementById("mobile-nav-drawer");
+    if (menuBtn && mobileDrawer) {
+      menuBtn.addEventListener("click", () => {
+        const open = mobileDrawer.hidden;
+        mobileDrawer.hidden = !open;
+        menuBtn.setAttribute("aria-expanded", String(open));
+      });
+      mobileDrawer.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+          mobileDrawer.hidden = true;
+          menuBtn.setAttribute("aria-expanded", "false");
+        });
+      });
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.lang = btn.dataset.lang;
+        localStorage.setItem(STORAGE_KEYS.lang, state.lang);
+        refreshAllUI();
+      });
+    });
+
+    const royalEnquireBtn = document.getElementById("royal-custom-enquire-btn");
+    if (royalEnquireBtn) {
+      royalEnquireBtn.addEventListener("click", () => {
+        jumpToEnquiryForm(
+          "Royal Luxury Custom Creation",
+          "Interested in a custom Royal Luxury bridal blouse/outfit (Kanchipuram silk, Aari work, or 22K gold coin option)."
+        );
+      });
+    }
+
+    document.querySelectorAll("[data-service-prefill]").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        const svc = link.getAttribute("data-service-prefill");
+        jumpToEnquiryForm("Custom Consultation", `Service Enquiry: ${svc}`);
+      });
+    });
+
+    const heroCarousel = document.getElementById("hero-carousel");
+    if (heroCarousel) {
+      document.getElementById("hero-prev-btn").addEventListener("click", () => goToSlide(state.heroIndex - 1));
+      document.getElementById("hero-next-btn").addEventListener("click", () => goToSlide(state.heroIndex + 1));
+      const pauseBtn = document.getElementById("hero-pause-btn");
+      pauseBtn.addEventListener("click", () => {
+        state.heroPaused = !state.heroPaused;
+        pauseBtn.setAttribute("aria-pressed", String(state.heroPaused));
+        pauseBtn.textContent = state.heroPaused ? "▶" : "❚❚";
+        if (state.heroPaused) stopHeroAutoplay();
+        else startHeroAutoplay();
+      });
+
+      heroCarousel.addEventListener("mouseenter", stopHeroAutoplay);
+      heroCarousel.addEventListener("mouseleave", startHeroAutoplay);
+
+      heroCarousel.addEventListener("click", (e) => {
+        const pill = e.target.closest("[data-filter-cat]");
+        if (!pill) return;
+        state.activeCategory = pill.dataset.filterCat;
+        renderCategories();
+        renderLookbook();
+        document.getElementById("collections").scrollIntoView({ behavior: "smooth" });
+      });
+    }
+
+    const occSelect = document.getElementById("filter-occasion");
+    const fabSelect = document.getElementById("filter-fabric");
+    if (occSelect) {
+      occSelect.addEventListener("change", (e) => {
+        state.activeOccasion = e.target.value;
+        renderLookbook();
+      });
+    }
+    if (fabSelect) {
+      fabSelect.addEventListener("change", (e) => {
+        state.activeFabric = e.target.value;
+        renderLookbook();
+      });
+    }
+
+    function resetAllFilters() {
+      state.activeCategory = "all";
+      state.activeOccasion = "all";
+      state.activeFabric = "all";
+      state.activeColor = "all";
+      if (occSelect) occSelect.value = "all";
+      if (fabSelect) fabSelect.value = "all";
+      renderCategories();
+      renderColorSwatches();
+      renderLookbook();
+    }
+
+    const resetBtn = document.getElementById("reset-filters-btn");
+    const emptyResetBtn = document.getElementById("empty-reset-btn");
+    if (resetBtn) resetBtn.addEventListener("click", resetAllFilters);
+    if (emptyResetBtn) emptyResetBtn.addEventListener("click", resetAllFilters);
+
+    const closeModalBtn = document.getElementById("close-dress-modal");
+    const dressModal = document.getElementById("dress-modal");
+    if (closeModalBtn && dressModal) {
+      closeModalBtn.addEventListener("click", closeDressModal);
+      dressModal.addEventListener("click", (e) => {
+        if (e.target.id === "dress-modal") closeDressModal();
+      });
+    }
+
+    const fillFormBtn = document.getElementById("modal-fill-form-btn");
+    if (fillFormBtn) {
+      fillFormBtn.addEventListener("click", () => {
+        const dress = findPieceById(state.activeDressId);
+        closeDressModal();
+        if (dress) {
+          const pairing = state.activePairingNote ? ` Colour/Saree: ${state.activePairingNote}.` : "";
+          jumpToEnquiryForm(
+            `${loc(dress.name)} (${dress.code})`,
+            `Preferred Size: ${state.activeSize}.${pairing} Please share custom options and dates.`
+          );
+        }
+      });
+    }
+
+    const savedDrawer = document.getElementById("saved-drawer");
+    const openSavedBtn = document.getElementById("open-saved-btn");
+    const closeSavedBtn = document.getElementById("close-saved-drawer");
+    const clearSavedBtn = document.getElementById("clear-saved-btn");
+    if (savedDrawer && openSavedBtn && closeSavedBtn) {
+      openSavedBtn.addEventListener("click", () => {
+        renderSavedDrawer();
+        savedDrawer.hidden = false;
+        document.body.style.overflow = "hidden";
+      });
+      closeSavedBtn.addEventListener("click", () => {
+        savedDrawer.hidden = true;
+        document.body.style.overflow = "";
+      });
+      savedDrawer.addEventListener("click", (e) => {
+        if (e.target.id === "saved-drawer") {
+          savedDrawer.hidden = true;
+          document.body.style.overflow = "";
+        }
+      });
+    }
+    if (clearSavedBtn) {
+      clearSavedBtn.addEventListener("click", () => {
+        state.savedIds = [];
+        persistSavedIds();
+        updateSavedBadge();
+        renderLookbook();
+        renderSavedDrawer();
+      });
+    }
+
+    document.querySelectorAll(".gallery-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        state.galleryFilter = tab.dataset.galleryFilter;
+        document.querySelectorAll(".gallery-tab").forEach((b) => {
+          b.classList.toggle("is-active", b === tab);
+        });
+        renderGallery();
+      });
+    });
+
+    const lightbox = document.getElementById("lightbox-modal");
+    const closeLightbox = document.getElementById("close-lightbox");
+    if (lightbox && closeLightbox) {
+      closeLightbox.addEventListener("click", () => {
+        lightbox.hidden = true;
+        document.body.style.overflow = "";
+      });
+      lightbox.addEventListener("click", (e) => {
+        if (e.target.id === "lightbox-modal") {
+          lightbox.hidden = true;
+          document.body.style.overflow = "";
+        }
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (dressModal && !dressModal.hidden) closeDressModal();
+      if (savedDrawer && !savedDrawer.hidden) {
+        savedDrawer.hidden = true;
+        document.body.style.overflow = "";
+      }
+      if (lightbox && !lightbox.hidden) {
+        lightbox.hidden = true;
+        document.body.style.overflow = "";
+      }
+    });
+  }
+
+  function refreshAllUI() {
+    applyStaticTranslations();
+    renderFestiveBanner();
+    renderHeroSlides();
+    renderRoyalCollection();
+    renderMulticolorSection();
+    renderCategories();
+    populateFilterControls();
+    renderLookbook();
+    renderGallery();
+    renderTestimonials();
+    populateDressDropdown();
+    renderSavedDrawer();
+    updateSavedBadge();
+    initDirectionalReveals();
+  }
+
+  function init() {
+    const yr = document.getElementById("footer-year");
+    if (yr) yr.textContent = String(new Date().getFullYear());
+    setupDetailZoom();
+    setupEnquiryForm();
+    setupSignatureBuilder();
+    bindEvents();
+    refreshAllUI();
+    startHeroAutoplay();
+
+    // Sync live edits (seasonal banner, uploaded/replaced collections) from Supabase
+    if (window.EZHA_STORAGE && typeof window.EZHA_STORAGE.syncFromCloud === "function") {
+      window.EZHA_STORAGE.syncFromCloud().then((ok) => {
+        if (ok) refreshAllUI();
+      });
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();

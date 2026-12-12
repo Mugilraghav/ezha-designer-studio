@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ezha Designer Studio — Signature of Luxury | Karur Bridal Blouse Atelier</title>
+  <meta
+    name="description"
+    content="Ezha Designer Studio in Karur creates custom bridal blouses, hand Aari embroidery, and Plain Saree + Aari + Custom Blouse bridal sets."
+  />
+  <meta name="theme-color" content="#7B1E2B" />
+  <link rel="icon" type="image/png" href="assets/images/ezha-logo.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="preload" as="image" href="assets/images/hero-bridal.jpg" fetchpriority="high" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main-content" data-i18n="a11y.skipToContent">Skip to main content</a>
+
+  <!-- Customizable Seasonal Top Ad Bar -->
+  <div id="festive-banner" class="festive-banner" role="region" aria-label="Seasonal announcement">
+    <div class="container festive-banner__inner">
+      <span class="festive-banner__badge" id="festive-badge">Margazhi &amp; Pongal Bridal Bookings Open</span>
+      <p class="festive-banner__text" id="festive-text">
+        Reserve your custom Kanchipuram silk, Aari embroidery and exclusive bridal blouse design slots at least 4 weeks in advance.
+      </p>
+      <a href="#collections" class="festive-banner__cta" id="festive-cta">Explore Festive Collection</a>
+      <button type="button" class="festive-banner__close" id="dismiss-banner-btn" aria-label="Dismiss announcement">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Primary Site Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="index.html#home" class="brand-lockup" aria-label="Ezha Designer Studio Home">
+        <img src="assets/images/ezha-logo.png" alt="Ezha Designer Studio logo" class="brand-emblem" width="48" height="48" />
+        <div class="brand-text">
+          <span class="brand-name">EZHA</span>
+          <span class="brand-sub" data-i18n="brand.subtitle">Signature of luxury</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a href="index.html#home" class="nav-link is-current" data-i18n="nav.home">Home</a></li>
+          <li><a href="#services" class="nav-link" data-i18n="nav.services">Services</a></li>
+          <li><a href="signature-bridal.html" class="nav-link" data-i18n="nav.signature">Custom Blouse Design</a></li>
+          <li><a href="royal-luxury.html" class="nav-link" data-i18n="nav.royal">Royal Luxury</a></li>
+          <li><a href="#collections" class="nav-link" data-i18n="nav.collections">Collections</a></li>
+          <li><a href="#about" class="nav-link" data-i18n="nav.about">About</a></li>
+          <li><a href="#contact" class="nav-link" data-i18n="nav.contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a href="tel:+919840072108" class="header-call-btn" aria-label="Call Ezha Studio">
+          <span aria-hidden="true">☎</span>
+          <span class="header-call-btn__text" data-i18n="nav.callBtn">Call Studio</span>
+        </a>
+
+        <div class="lang-toggle" role="group" aria-label="Language toggle">
+          <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="ta" aria-pressed="false">தமிழ்</button>
+        </div>
+
+        <button type="button" class="saved-trigger" id="open-saved-btn" aria-label="Open saved dresses to enquire">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+          </svg>
+          <span class="saved-trigger__label" data-i18n="nav.saved">Saved</span>
+          <span class="saved-badge" id="saved-count-badge">0</span>
+        </button>
+
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          id="mobile-menu-btn"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-nav-drawer" id="mobile-nav-drawer" hidden>
+      <nav aria-label="Mobile navigation">
+        <ul class="mobile-nav-list">
+          <li><a href="index.html#home" class="mobile-nav-link" data-i18n="nav.home">Home</a></li>
+          <li><a href="#services" class="mobile-nav-link" data-i18n="nav.services">Services</a></li>
+          <li><a href="signature-bridal.html" class="mobile-nav-link" data-i18n="nav.signature">Custom Blouse Design</a></li>
+          <li><a href="royal-luxury.html" class="mobile-nav-link" data-i18n="nav.royal">Royal Luxury</a></li>
+          <li><a href="#collections" class="mobile-nav-link" data-i18n="nav.collections">Collections</a></li>
+          <li><a href="#how-to-order" class="mobile-nav-link" data-i18n="nav.howToOrder">How to Order</a></li>
+          <li><a href="#about" class="mobile-nav-link" data-i18n="nav.about">About</a></li>
+          <li><a href="#contact" class="mobile-nav-link" data-i18n="nav.contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ==================== HERO SHOWCASE ==================== -->
+    <section id="home" class="hero-section" aria-label="Featured Couture Showcase">
+      <div class="hero-carousel" id="hero-carousel">
+        <div class="hero-slides" id="hero-slides">
+          <article class="hero-slide is-active" data-slide-index="0">
+            <div class="hero-slide__media">
+              <img
+                src="assets/images/hero-bridal.jpg"
+                alt="Kaveri Bridal Kanchipuram Silk Saree and bespoke Aari embroidered blouse in deep kumkum maroon"
+                width="1440"
+                height="960"
+                fetchpriority="high"
+              />
+              <div class="hero-slide__scrim"></div>
+            </div>
+            <div class="container hero-slide__content">
+              <div class="hero-copy">
+                <p class="hero-eyebrow" data-i18n="hero.eyebrow">The art of Indian couture</p>
+                <h1 class="hero-title" data-i18n="hero.title">
+                  Custom Bridal Blouses.<br />Made Just for You.
+                </h1>
+                <p class="hero-signature">-Monisha</p>
+                <div class="hero-actions">
+                  <a href="signature-bridal.html" class="btn btn-primary btn-lg" data-i18n="hero.browseCta">
+                    Custom Blouse Design
+                  </a>
+                  <a href="royal-luxury.html" class="btn btn-royal-gold btn-lg" data-i18n="hero.enquireCta">
+                    Explore Royal Luxury
+                  </a>
+                </div>
+              </div>
+              <aside class="hero-piece-card" aria-label="Currently featured garment">
+                <span class="hero-piece-card__kicker" id="hero-piece-kicker">Featured Bridal Set</span>
+                <strong class="hero-piece-card__name" id="hero-piece-name">Kaveri Kumkum Kanchipuram</strong>
+                <span class="hero-piece-card__meta" id="hero-piece-meta">Pure Silk • Custom Aari Blouse</span>
+                <button type="button" class="hero-piece-card__btn" id="hero-piece-detail-btn" data-dress-id="ezh-01">
+                  <span data-i18n="hero.viewPiece">View Details</span> →
+                </button>
+              </aside>
+            </div>
+          </article>
+        </div>
+
+        <!-- Carousel Controls -->
+        <div class="hero-controls container">
+          <div class="hero-dots" id="hero-dots" role="tablist" aria-label="Hero showcase slides"></div>
+          <div class="hero-nav-btns">
+            <button type="button" class="hero-icon-btn" id="hero-prev-btn" aria-label="Previous showcase piece">‹</button>
+            <button type="button" class="hero-icon-btn" id="hero-pause-btn" aria-label="Pause showcase rotation" aria-pressed="false">❚❚</button>
+            <button type="button" class="hero-icon-btn" id="hero-next-btn" aria-label="Next showcase piece">›</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== WHAT WE DO BEST / OUR STUDIO SERVICES (AT TOP) ==================== -->
+    <section id="services" class="section section--cream services-section" aria-labelledby="services-title">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <span class="section-kicker" data-i18n="services.kicker">What We Do Best</span>
+          <h2 id="services-title" class="section-title" data-i18n="services.title">Our Studio Services</h2>
+          <p class="section-lead" data-i18n="services.lead">
+            Bridal blouse designing and custom tailoring are our main craft, along with hand Aari work and complete saree styling in Karur.
+          </p>
+        </div>
+
+        <!-- Highlighted Buttons: Custom Blouse Design FIRST, Explore Royal Luxury SECOND -->
+        <div class="services-cta-bar" data-reveal>
+          <a href="signature-bridal.html" class="btn btn-primary btn-lg" data-i18n="hero.browseCta">
+            Custom Blouse Design
+          </a>
+          <a href="royal-luxury.html" class="btn btn-royal-gold btn-lg" data-i18n="hero.enquireCta">
+            Explore Royal Luxury
+          </a>
+        </div>
+
+        <div class="services-hero-grid" data-reveal>
+          <article class="service-card service-card--featured">
+            <span class="service-badge" data-i18n="services.primaryBadge">Main Specialty</span>
+            <div class="service-icon" aria-hidden="true">♛</div>
+            <h3 data-i18n="services.s1Title">Bridal Blouse Designing</h3>
+            <p data-i18n="services.s1Desc">
+              Custom bridal blouse designs sketched to match your saree, jewellery, and neckline style.
+            </p>
+            <a href="#contact" class="service-link" data-service-prefill="Bridal Blouse Designing" data-i18n="services.bookConsult">Book a Talk →</a>
+          </article>
+
+          <article class="service-card service-card--featured">
+            <span class="service-badge" data-i18n="services.primaryBadge">Main Specialty</span>
+            <div class="service-icon" aria-hidden="true">✂</div>
+            <h3 data-i18n="services.s2Title">Custom Blouse Tailoring</h3>
+            <p data-i18n="services.s2Desc">
+              Neat, comfortable blouse stitching fitted to your exact measurements with studio or video fittings.
+            </p>
+            <a href="#contact" class="service-link" data-service-prefill="Custom Blouse Tailoring" data-i18n="services.bookConsult">Book a Talk →</a>
+          </article>
+        </div>
+
+        <div class="services-secondary-grid" data-reveal>
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true">✦</div>
+            <h3 data-i18n="services.s3Title">Hand Aari Embroidery</h3>
+            <p data-i18n="services.s3Desc">Detailed hand embroidery using gold zari, pearls, beads, and traditional temple motifs.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true">◈</div>
+            <h3 data-i18n="services.s4Title">Kanchipuram Saree Styling</h3>
+            <p data-i18n="services.s4Desc">Plain Saree + Aari Design Touch + Custom Blouse styling for weddings and receptions.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true">❖</div>
+            <h3 data-i18n="services.s5Title">Real Gold Coin Blouses</h3>
+            <p data-i18n="services.s5Desc">Special bridal blouses featuring genuine 22K gold Lakshmi coins on selected Royal pieces.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true">✿</div>
+            <h3 data-i18n="services.s6Title">Custom Colour Matching</h3>
+            <p data-i18n="services.s6Desc">Order any blouse design in maroon, royal blue, emerald, purple, mustard gold, or your saree shade.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true">❧</div>
+            <h3 data-i18n="services.s7Title">Classic &amp; Modern Designs</h3>
+            <p data-i18n="services.s7Desc">From timeless temple-border bridal blouses to light modern organza sets and half-sarees.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Temple Border Divider -->
+    <div class="temple-divider" aria-hidden="true">
+      <svg viewBox="0 0 1200 28" preserveAspectRatio="none">
+        <path
+          d="M0 24 L20 10 L40 24 L60 10 L80 24 L100 10 L120 24 L140 10 L160 24 L180 10 L200 24 L220 10 L240 24 L260 10 L280 24 L300 10 L320 24 L340 10 L360 24 L380 10 L400 24 L420 10 L440 24 L460 10 L480 24 L500 10 L520 24 L540 10 L560 24 L580 10 L600 4 L620 10 L640 24 L660 10 L680 24 L700 10 L720 24 L740 10 L760 24 L780 10 L800 24 L820 10 L840 24 L860 10 L880 24 L900 10 L920 24 L940 10 L960 24 L980 10 L1000 24 L1020 10 L1040 24 L1060 10 L1080 24 L1100 10 L1120 24 L1140 10 L1160 24 L1180 10 L1200 24"
+          fill="none"
+          stroke="#C9A24B"
+          stroke-width="1.35"
+          stroke-opacity="0.7"
+        />
+        <line x1="0" y1="26" x2="1200" y2="26" stroke="#7B1E2B" stroke-width="1.2" stroke-opacity="0.45" />
+      </svg>
+    </div>
+
+    <!-- ==================== CURATED LOOKBOOK / OUR SIGNATURE COLLECTIONS (WITH FILTERS) ==================== -->
+    <section id="collections" class="section collections-section">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <span class="section-kicker" data-i18n="collections.kicker">Curated Lookbook</span>
+          <h2 class="section-title" data-i18n="collections.title">Our Signature Collections</h2>
+          <p class="section-lead" data-i18n="collections.lead">
+            Browse by style, occasion, fabric, or colour. Save your favourites or tap any piece to see more photos and message us directly.
+          </p>
+        </div>
+
+        <div class="category-strip" id="category-cards" role="tablist" aria-label="Dress categories" data-reveal></div>
+
+        <div class="filter-bar" aria-label="Filter dresses" data-reveal>
+          <div class="filter-group">
+            <label for="filter-occasion" data-i18n="filters.occasion">Occasion</label>
+            <select id="filter-occasion" class="filter-select">
+              <option value="all" data-i18n="filters.allOccasions">All Occasions</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filter-fabric" data-i18n="filters.fabric">Fabric</label>
+            <select id="filter-fabric" class="filter-select">
+              <option value="all" data-i18n="filters.allFabrics">All Fabrics</option>
+            </select>
+          </div>
+          <div class="filter-group filter-group--colors">
+            <span class="filter-label" data-i18n="filters.color">Color</span>
+            <div class="color-swatches" id="color-swatches" role="group" aria-label="Filter by color"></div>
+          </div>
+          <div class="filter-summary">
+            <span id="results-count" class="results-count">8 pieces</span>
+            <button type="button" class="btn-link" id="reset-filters-btn" data-i18n="filters.reset">Reset filters</button>
+          </div>
+        </div>
+
+        <div class="lookbook-grid" id="lookbook-grid" aria-live="polite"></div>
+
+        <div class="empty-state" id="empty-state" hidden>
+          <p data-i18n="collections.empty">No pieces match these filters. Try clearing one filter or message us for a custom design.</p>
+          <div class="empty-state__actions">
+            <button type="button" class="btn btn-secondary" id="empty-reset-btn" data-i18n="filters.showAll">Show All Pieces</button>
+            <a href="#contact" class="btn btn-primary" data-i18n="collections.requestCustom">Ask for a Custom Design</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HOW TO ORDER ==================== -->
+    <section id="how-to-order" class="section how-section">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <span class="section-kicker" data-i18n="order.kicker">Simple 3-Step Order</span>
+          <h2 class="section-title" data-i18n="order.title">How to Order</h2>
+          <p class="section-lead" data-i18n="order.lead">
+            No shopping cart needed. Pick what you like and chat directly with us to set the fabric, colour, and fit.
+          </p>
+        </div>
+
+        <div class="steps-grid" data-reveal>
+          <article class="step-card">
+            <div class="step-num" aria-hidden="true">01</div>
+            <h3 data-i18n="order.step1Title">1. Pick a Design</h3>
+            <p data-i18n="order.step1Desc">Browse our lookbook, open multiple blouse views, and save the styles you love.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num" aria-hidden="true">02</div>
+            <h3 data-i18n="order.step2Title">2. Message or Call Us</h3>
+            <p data-i18n="order.step2Desc">Tap WhatsApp, Call, or Email — the outfit name and code fill in automatically.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num" aria-hidden="true">03</div>
+            <h3 data-i18n="order.step3Title">3. Confirm &amp; Measure</h3>
+            <p data-i18n="order.step3Desc">Finalise colours and dates, then visit our Karur studio or book a quick video measurement call.</p>
+          </article>
+        </div>
+
+        <div class="order-banner" data-reveal>
+          <div class="order-banner__copy">
+            <strong data-i18n="order.bannerTitle">Already have your wedding saree?</strong>
+            <span data-i18n="order.bannerSub">Send a saree photo on WhatsApp and we will design a matching Aari blouse for it.</span>
+          </div>
+          <a href="#contact" class="btn btn-primary" data-i18n="order.bannerBtn">Talk to Us</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== THE ATELIER STORY ==================== -->
+    <section id="about" class="section section--cream about-section">
+      <div class="container about-grid">
+        <div class="about-media" data-reveal>
+          <div class="gold-frame">
+            <img
+              src="assets/images/studio-atelier.jpg"
+              alt="Inside Ezha Designer Studio in Karur showing Kanchipuram silk sarees on brass rails and a sketching desk"
+              width="900"
+              height="1080"
+              loading="lazy"
+            />
+          </div>
+          <div class="about-badge-card">
+            <span class="about-badge-card__year">Est. 2018 • Karur</span>
+            <strong data-i18n="about.badgeText">1,400+ Custom Bridal Blouses &amp; Outfits Made</strong>
+          </div>
+        </div>
+
+        <div class="about-content" data-reveal>
+          <span class="section-kicker" data-i18n="about.kicker">The Atelier Story</span>
+          <h2 class="section-title section-title--left" data-i18n="about.title">Simple Craft. Pure Care. Made in Karur.</h2>
+          <p data-i18n="about.p1">
+            Ezha Designer Studio was started in Karur in 2018 by sisters Meenakshi Sundaram and Kavya Natarajan. Surrounded by Tamil Nadu's textile tradition, we focus on making bridal blouses and sarees that feel personal and comfortable.
+          </p>
+          <p data-i18n="about.p2">
+            We work closely with skilled Aari artists and master tailors. Every blouse and saree is stitched one at a time to fit your exact measurements — never mass-produced.
+          </p>
+
+          <div class="craft-pillars">
+            <div class="craft-pillar">
+              <strong data-i18n="about.pillar1Title">Perfect Blouse Fit</strong>
+              <p data-i18n="about.pillar1Desc">Comfortable bridal stitching built to last from morning rituals to evening reception.</p>
+            </div>
+            <div class="craft-pillar">
+              <strong data-i18n="about.pillar2Title">Fine Hand Aari</strong>
+              <p data-i18n="about.pillar2Desc">Careful hand embroidery using zari, pearls, and real gold coins on selected pieces.</p>
+            </div>
+            <div class="craft-pillar">
+              <strong data-i18n="about.pillar3Title">Made in Karur</strong>
+              <p data-i18n="about.pillar3Desc">Visit our Karur boutique or do a video fitting from anywhere in the world.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Temple Border Divider -->
+    <div class="temple-divider" aria-hidden="true">
+      <svg viewBox="0 0 1200 28" preserveAspectRatio="none">
+        <path
+          d="M0 24 L20 10 L40 24 L60 10 L80 24 L100 10 L120 24 L140 10 L160 24 L180 10 L200 24 L220 10 L240 24 L260 10 L280 24 L300 10 L320 24 L340 10 L360 24 L380 10 L400 24 L420 10 L440 24 L460 10 L480 24 L500 10 L520 24 L540 10 L560 24 L580 10 L600 4 L620 10 L640 24 L660 10 L680 24 L700 10 L720 24 L740 10 L760 24 L780 10 L800 24 L820 10 L840 24 L860 10 L880 24 L900 10 L920 24 L940 10 L960 24 L980 10 L1000 24 L1020 10 L1040 24 L1060 10 L1080 24 L1100 10 L1120 24 L1140 10 L1160 24 L1180 10 L1200 24"
+          fill="none"
+          stroke="#C9A24B"
+          stroke-width="1.35"
+          stroke-opacity="0.7"
+        />
+        <line x1="0" y1="26" x2="1200" y2="26" stroke="#7B1E2B" stroke-width="1.2" stroke-opacity="0.45" />
+      </svg>
+    </div>
+
+    <!-- ==================== CONTACT & ENQUIRY FORM ==================== -->
+    <section id="contact" class="section contact-section">
+      <div class="container contact-grid">
+        <div class="contact-info" data-reveal>
+          <span class="section-kicker" data-i18n="contact.kicker">Visit or Message</span>
+          <h2 class="section-title section-title--left" data-i18n="contact.title">Contact Our Karur Studio</h2>
+          <p class="contact-lead" data-i18n="contact.lead">
+            Have a question about blouse designs, Aari work, or wedding dates? Call or message us in one tap.
+          </p>
+
+          <div class="contact-cards">
+            <a href="tel:+919840072108" class="contact-card">
+              <span class="contact-card__icon" aria-hidden="true">☎</span>
+              <div>
+                <span class="contact-card__label" data-i18n="contact.callLabel">Call Studio</span>
+                <strong class="contact-card__value">+91 98400 72108</strong>
+              </div>
+            </a>
+
+            <a
+              href="https://wa.me/919840072108?text=Vanakkam%20Ezha%20Designer%20Studio%20Karur!%20I%20would%20like%20to%20enquire%20about%20a%20custom%20bridal%20blouse%20or%20saree."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="contact-card contact-card--whatsapp"
+            >
+              <span class="contact-card__icon" style="color: var(--color-whatsapp); background: rgba(24,119,78,0.12);" aria-hidden="true">
+                <svg class="wa-svg-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.08c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.18-4.95-4.38-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.26-.29.58-.36.77-.36.19 0 .38 0 .55.01.18.01.42-.07.66.5.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.15.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
+              </span>
+              <div>
+                <span class="contact-card__label" data-i18n="contact.waLabel">WhatsApp Chat</span>
+                <strong class="contact-card__value">+91 98400 72108</strong>
+              </div>
+            </a>
+
+            <a href="mailto:atelier@ezhadesignerstudio.com?subject=Ezha%20Designer%20Studio%20Karur%20Enquiry" class="contact-card">
+              <span class="contact-card__icon" aria-hidden="true">✉</span>
+              <div>
+                <span class="contact-card__label" data-i18n="contact.emailLabel">Email Studio</span>
+                <strong class="contact-card__value">atelier@ezhadesignerstudio.com</strong>
+              </div>
+            </a>
+          </div>
+
+          <div class="studio-address-box">
+            <div class="studio-address-row">
+              <div>
+                <h3 data-i18n="contact.addressTitle">Karur Studio</h3>
+                <p>No. 48, Kovai Main Road, Near Pasupathieswarar Temple,<br />Karur — 639001, Tamil Nadu</p>
+              </div>
+              <div>
+                <h3 data-i18n="contact.hoursTitle">Hours</h3>
+                <p data-i18n="contact.hoursValue">Tue – Sun: 10:30 AM – 7:30 PM<br />Monday: By Appointment</p>
+              </div>
+            </div>
+
+            <div class="studio-map" role="region" aria-label="Studio location in Karur, Tamil Nadu">
+              <div class="studio-map__grid"></div>
+              <div class="studio-map__road studio-map__road--h">Kovai Main Road</div>
+              <div class="studio-map__road studio-map__road--v">Jawahar Bazaar</div>
+              <div class="studio-map__pin">
+                <span class="pin-dot"></span>
+                <div class="pin-label">
+                  <strong>Ezha Designer Studio</strong>
+                  <span>Karur, Tamil Nadu</span>
+                </div>
+              </div>
+              <a
+                href="https://maps.google.com/?q=Kovai+Main+Road+Karur+639001+Tamil+Nadu"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="studio-map__link"
+                data-i18n="contact.openMap"
+              >
+                Open in Google Maps ↗
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="enquiry-form-card" data-reveal>
+          <h3 class="enquiry-form-card__title" data-i18n="form.title">Send an Enquiry</h3>
+          <p class="enquiry-form-card__sub" data-i18n="form.sub">
+            Share your details below to open a ready-to-send email or WhatsApp message.
+          </p>
+
+          <form id="enquiry-form" novalidate>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="inq-name" data-i18n="form.name">Your Name *</label>
+                <input type="text" id="inq-name" name="name" required placeholder="e.g. Janani Krishnan" />
+              </div>
+              <div class="form-field">
+                <label for="inq-phone" data-i18n="form.phone">Phone / WhatsApp Number *</label>
+                <input type="tel" id="inq-phone" name="phone" required placeholder="+91 98XXX XXXXX" />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="inq-dress" data-i18n="form.dress">Selected Outfit / Service</label>
+              <select id="inq-dress" name="dress">
+                <option value="Custom Consultation" data-i18n="form.customOption">Custom Bridal Blouse / General Talk</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label for="inq-occasion" data-i18n="form.occasion">Occasion</label>
+                <select id="inq-occasion" name="occasion">
+                  <option value="Wedding / Muhurtham">Wedding / Muhurtham</option>
+                  <option value="Reception / Sangeet">Reception / Sangeet</option>
+                  <option value="Engagement / Nichayathartham">Engagement / Nichayathartham</option>
+                  <option value="Festive (Diwali / Pongal)">Festive (Diwali / Pongal)</option>
+                  <option value="Naming / Cradle Ceremony">Naming / Cradle Ceremony</option>
+                  <option value="Intimate / Casual Celebration">Intimate / Casual Celebration</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="inq-date" data-i18n="form.date">Needed-by Date</label>
+                <input type="date" id="inq-date" name="neededBy" />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="inq-message" data-i18n="form.message">Message (Saree colour, blouse style, or notes)</label>
+              <textarea
+                id="inq-message"
+                name="message"
+                rows="3"
+                placeholder="Share preferred colours, Aari work preference, blouse sleeve style, or custom notes..."
+              ></textarea>
+            </div>
+
+            <div class="form-feedback" id="form-feedback" role="status" aria-live="polite" hidden></div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-full" data-i18n="form.submitEmail">Send via Email</button>
+              <button type="button" class="btn btn-whatsapp btn-full" id="form-whatsapp-btn">
+                <svg class="wa-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.08c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.18-4.95-4.38-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.26-.29.58-.36.77-.36.19 0 .38 0 .55.01.18.01.42-.07.66.5.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.15.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
+                <span data-i18n="form.submitWa">Send via WhatsApp</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER (GLASSMORPHISM CURVY BUTTONS, NO OWNER LINK) ==================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-logo">EZHA DESIGNER STUDIO</span>
+        <p data-i18n="footer.tagline">Custom Bridal Blouses, Aari Embroidery &amp; Kanchipuram Sarees • Karur</p>
+      </div>
+      <div class="footer-links">
+        <a href="#services" data-i18n="nav.services">Services</a>
+        <a href="signature-bridal.html" data-i18n="nav.signature">Custom Blouse Design</a>
+        <a href="royal-luxury.html" data-i18n="nav.royal">Royal Luxury</a>
+        <a href="#collections" data-i18n="nav.collections">Collections</a>
+        <a href="#about" data-i18n="nav.about">About</a>
+        <a href="#contact" data-i18n="nav.contact">Contact</a>
+      </div>
+      <p class="footer-copy">© <span id="footer-year">2026</span> Ezha Designer Studio. Crafted with love in Karur, Tamil Nadu.</p>
+    </div>
+  </footer>
+
+  <!-- ==================== GLASSMORPHISM CURVY STICKY CONTACT BAR ==================== -->
+  <div class="sticky-contact-bar" role="region" aria-label="Quick studio contact">
+    <a href="tel:+919840072108" class="sticky-btn sticky-btn--call" aria-label="Call Ezha Designer Studio Karur">
+      <span aria-hidden="true">☎</span>
+      <span data-i18n="sticky.call">Call</span>
+    </a>
+    <a
+      href="https://wa.me/919840072108?text=Vanakkam%20Ezha%20Designer%20Studio%20Karur!%20I%20would%20like%20to%20enquire%20about%20a%20bridal%20blouse%20or%20saree."
+      target="_blank"
+      rel="noopener noreferrer"
+      class="sticky-btn sticky-btn--whatsapp"
+      aria-label="WhatsApp Ezha Designer Studio Karur"
+    >
+      <svg class="wa-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.08c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.18-4.95-4.38-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.26-.29.58-.36.77-.36.19 0 .38 0 .55.01.18.01.42-.07.66.5.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.15.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
+      <span data-i18n="sticky.whatsapp">WhatsApp</span>
+    </a>
+    <a
+      href="mailto:atelier@ezhadesignerstudio.com?subject=Enquiry%20-%20Ezha%20Designer%20Studio%20Karur"
+      class="sticky-btn sticky-btn--email"
+      aria-label="Email Ezha Designer Studio Karur"
+    >
+      <span aria-hidden="true">✉</span>
+      <span data-i18n="sticky.email">Email</span>
+    </a>
+  </div>
+
+  <!-- ==================== DRESS DETAIL MODAL (ANGLES + MATCHING SAREES + REVIEWS) ==================== -->
+  <div class="modal-backdrop" id="dress-modal" role="dialog" aria-modal="true" aria-labelledby="modal-dress-name" hidden>
+    <div class="modal-panel dress-detail-panel">
+      <button type="button" class="modal-close" id="close-dress-modal" aria-label="Close dress details">&times;</button>
+
+      <div class="dress-detail-grid">
+        <div class="detail-gallery">
+          <div class="detail-main-stage" id="detail-zoom-stage" tabindex="0" aria-label="Dress photo zoom viewer. Click to toggle zoom.">
+            <img id="detail-main-img" src="" alt="" />
+            <span class="zoom-hint" id="zoom-hint" data-i18n="detail.zoomHint">🔍 Tap or hover to zoom</span>
+          </div>
+
+          <div class="detail-multi-box">
+            <div class="detail-multi-tabs" role="tablist" aria-label="Photo view options">
+              <button type="button" class="detail-multi-tab is-active" id="detail-tab-angles" data-detail-tab="angles" data-i18n="detail.tabAngles">
+                Blouse Angles
+              </button>
+              <button type="button" class="detail-multi-tab" id="detail-tab-colors" data-detail-tab="colors" data-i18n="detail.tabColors">
+                Colours &amp; Matching Sarees
+              </button>
+            </div>
+            <div id="detail-panel-angles" class="detail-thumbs" role="group" aria-label="Multiple angles of the blouse"></div>
+            <div id="detail-panel-colors" class="detail-color-pairings" hidden></div>
+          </div>
+        </div>
+
+        <div class="detail-info">
+          <div class="detail-meta-top">
+            <span class="detail-category-badge" id="modal-dress-category"></span>
+            <span class="detail-code" id="modal-dress-code"></span>
+          </div>
+          <h2 class="detail-title" id="modal-dress-name"></h2>
+          <p class="detail-desc" id="modal-dress-desc"></p>
+
+          <dl class="detail-specs">
+            <div class="spec-row"><dt data-i18n="detail.fabric">Fabric</dt><dd id="modal-dress-fabric"></dd></div>
+            <div class="spec-row"><dt data-i18n="detail.work">Work Type</dt><dd id="modal-dress-work"></dd></div>
+            <div class="spec-row" id="modal-gold-row" hidden><dt data-i18n="detail.goldSpec">Gold Note</dt><dd id="modal-dress-gold"></dd></div>
+            <div class="spec-row"><dt data-i18n="detail.sizes">Sizes</dt><dd id="modal-dress-sizes"></dd></div>
+            <div class="spec-row"><dt data-i18n="detail.customization">Custom Options</dt><dd id="modal-dress-custom"></dd></div>
+            <div class="spec-row"><dt data-i18n="detail.timeline">Making Time</dt><dd id="modal-dress-timeline"></dd></div>
+          </dl>
+
+          <div class="detail-size-picker">
+            <span class="detail-size-picker__label" data-i18n="detail.selectSize">Choose Size / Fit:</span>
+            <div class="size-chips" id="detail-size-chips"></div>
+          </div>
+
+          <details class="measurement-guide">
+            <summary data-i18n="detail.sizeGuideTitle">Size &amp; Measurement Guide</summary>
+            <div class="measurement-guide__body">
+              <p data-i18n="detail.sizeGuideNote">
+                Every piece is stitched to your measurements. Standard sizes below or book a video measurement call.
+              </p>
+              <table class="size-table">
+                <thead><tr><th>Size</th><th>Bust (in)</th><th>Waist (in)</th><th>Hip (in)</th></tr></thead>
+                <tbody>
+                  <tr><td>XS</td><td>32</td><td>26</td><td>35</td></tr>
+                  <tr><td>S</td><td>34</td><td>28</td><td>37</td></tr>
+                  <tr><td>M</td><td>36</td><td>30</td><td>39</td></tr>
+                  <tr><td>L</td><td>38</td><td>32</td><td>41</td></tr>
+                  <tr><td>XL</td><td>40</td><td>34</td><td>43</td></tr>
+                  <tr><td>2XL</td><td>42–44</td><td>36–38</td><td>45–47</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+
+          <div class="detail-cta-stack">
+            <a id="modal-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-lg">
+              <svg class="wa-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.08c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.18-4.95-4.38-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.26-.29.58-.36.77-.36.19 0 .38 0 .55.01.18.01.42-.07.66.5.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.15.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
+              <span data-i18n="detail.enquireWa">Ask About This Piece on WhatsApp</span>
+            </a>
+            <div class="detail-cta-row">
+              <a id="modal-email-btn" href="#" class="btn btn-primary">✉ <span data-i18n="detail.enquireEmail">Email Enquiry</span></a>
+              <button type="button" id="modal-save-btn" class="btn btn-secondary">♡ <span data-i18n="detail.savePiece">Save</span></button>
+              <button type="button" id="modal-fill-form-btn" class="btn btn-outline-dark">✎ <span data-i18n="detail.fillForm">Request Callback</span></button>
+            </div>
+          </div>
+
+          <!-- Customer Reviews inside Detailed View -->
+          <div class="detail-reviews" id="modal-dress-reviews">
+            <h3 class="detail-reviews__title" data-i18n="detail.reviewsTitle">Customer Reviews</h3>
+            <div class="detail-reviews__list" id="modal-reviews-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SAVED TO ENQUIRE DRAWER ==================== -->
+  <div class="drawer-backdrop" id="saved-drawer" role="dialog" aria-modal="true" aria-labelledby="saved-drawer-title" hidden>
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h2 id="saved-drawer-title" data-i18n="saved.title">Saved List</h2>
+        <button type="button" class="modal-close" id="close-saved-drawer" aria-label="Close saved list">&times;</button>
+      </div>
+      <p class="drawer-subtitle" data-i18n="saved.subtitle">Send all your saved designs together in one WhatsApp or email message.</p>
+      <div class="saved-list" id="saved-list"></div>
+      <div class="drawer-footer" id="saved-drawer-footer">
+        <a id="saved-wa-all" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-full">
+          <svg class="wa-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.08c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.18-4.95-4.38-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.26-.29.58-.36.77-.36.19 0 .38 0 .55.01.18.01.42-.07.66.5.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.15.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
+          <span data-i18n="saved.sendAllWa">Send All on WhatsApp</span>
+        </a>
+        <a id="saved-email-all" href="#" class="btn btn-primary btn-full">✉ <span data-i18n="saved.sendAllEmail">Send All via Email</span></a>
+        <button type="button" id="clear-saved-btn" class="btn-link" data-i18n="saved.clearAll">Clear list</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

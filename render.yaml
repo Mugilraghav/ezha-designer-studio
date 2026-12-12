@@ -1,0 +1,22 @@
+services:
+  - type: static
+    name: ezha-designer-studio
+    branch: main
+    buildCommand: ""
+    staticPublishPath: .
+    domains:
+      - ezha.co.in
+      - www.ezha.co.in
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=604800
+      - path: /studio-upload.html
+        name: X-Robots-Tag
+        value: noindex, nofollow

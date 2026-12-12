@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Admin Studio — Ezha Designer Studio | Karur</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#7B1E2B" />
+  <link rel="icon" type="image/png" href="assets/images/ezha-logo.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html#home" class="brand-lockup">
+        <img src="assets/images/ezha-logo.png" alt="Ezha Designer Studio logo" class="brand-emblem" width="48" height="48" />
+        <div class="brand-text">
+          <span class="brand-name">EZHA</span>
+          <span class="brand-sub">Owner Admin Studio</span>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a href="index.html" class="btn btn-secondary" style="min-height:38px; padding:0.4rem 0.9rem;">Open Live Website →</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <!-- Owner Supabase Auth Gate -->
+      <section id="pin-gate" class="pin-gate-card">
+        <span class="section-kicker">Private Owner Access • Live Sync</span>
+        <h1 class="section-title" style="font-size:2rem;">Ezha Owner Studio</h1>
+        <p style="color:var(--color-text-muted); font-size:0.92rem;">
+          Sign in with your Ezha Owner email &amp; password. Every change publishes live to all visitors on <strong>ezha.co.in</strong>.
+        </p>
+        <form id="pin-form">
+          <div class="form-field" style="text-align:left;">
+            <label for="owner-email-input">Owner Email</label>
+            <input type="email" id="owner-email-input" required placeholder="owner@ezha.co.in" autocomplete="username" />
+          </div>
+          <div class="form-field" style="text-align:left;">
+            <label for="owner-pin-input">Password</label>
+            <input type="password" id="owner-pin-input" required placeholder="Enter your password" autocomplete="current-password" />
+          </div>
+          <p id="pin-error" style="color:var(--color-maroon); font-size:0.84rem; font-weight:600;" hidden></p>
+          <button type="submit" id="owner-login-btn" class="btn btn-primary btn-full">Sign In to Admin Studio</button>
+        </form>
+      </section>
+
+      <!-- Private Admin Portal -->
+      <section id="upload-portal" hidden>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.75rem;">
+          <div>
+            <span class="section-kicker" id="cloud-status-badge">✦ Live Cloud Connected • Supabase Mumbai</span>
+            <h1 class="section-title section-title--left" style="margin-bottom:0.25rem;">Manage Live Banner &amp; Collections</h1>
+            <p style="margin:0; color:var(--color-text-muted);">
+              Changes saved here update the live database and image CDN immediately for every customer.
+            </p>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+            <span id="owner-email-display" style="font-size:0.85rem; color:var(--color-teal); font-weight:600;"></span>
+            <button type="button" id="lock-portal-btn" class="btn btn-outline-dark">Sign Out</button>
+          </div>
+        </div>
+
+        <!-- 1. SEASONAL TOP AD BAR CUSTOMIZER -->
+        <div class="builder-box" style="margin-bottom: 2rem;">
+          <h2 style="font-family:var(--font-serif); color:var(--color-maroon); margin-top:0; margin-bottom:0.35rem;">1. Customize Seasonal Top Ad Bar</h2>
+          <p style="color:var(--color-text-muted); font-size:0.88rem; margin-top:0;">
+            Update the top announcement bar for Pongal, Diwali, Wedding Muhurtham, or seasonal offers.
+          </p>
+          <form id="banner-admin-form">
+            <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.88rem; font-weight:600; margin-bottom:0.9rem; cursor:pointer;">
+              <input type="checkbox" id="adm-banner-enabled" checked />
+              <span>Show Top Seasonal Ad Bar on Website</span>
+            </label>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="adm-banner-badge">Season Headline / Badge</label>
+                <input type="text" id="adm-banner-badge" required placeholder="e.g. Margazhi &amp; Pongal Bridal Bookings Open" />
+              </div>
+              <div class="form-field">
+                <label for="adm-banner-cta">Button Text</label>
+                <input type="text" id="adm-banner-cta" required placeholder="e.g. Explore Festive Collection" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="adm-banner-text">Supporting Message</label>
+                <input type="text" id="adm-banner-text" required placeholder="Reserve your custom Kanchipuram silk..." />
+              </div>
+              <div class="form-field">
+                <label for="adm-banner-cat">Button Target Collection</label>
+                <select id="adm-banner-cat">
+                  <option value="Festive">Festive</option>
+                  <option value="Bridal">Bridal</option>
+                  <option value="Custom Designs">Custom Designs</option>
+                  <option value="Silk Sarees">Silk Sarees</option>
+                  <option value="Lehengas">Lehengas</option>
+                  <option value="all">All Pieces</option>
+                </select>
+              </div>
+            </div>
+            <div id="banner-admin-status" class="form-feedback" hidden></div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+              <button type="submit" id="banner-save-btn" class="btn btn-primary">Save Top Ad Bar Live</button>
+              <button type="button" id="banner-reset-btn" class="btn btn-secondary">Reset Default Season Banner</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 2. CREATE OR EDIT ANY COLLECTION CARD & IMAGES -->
+        <div class="upload-portal-grid">
+          <form id="upload-card-form" class="enquiry-form-card">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.75rem;">
+              <h2 id="editor-heading" style="font-family:var(--font-serif); color:var(--color-maroon); margin:0;">2. Add New Collection Card</h2>
+              <button type="button" id="cancel-edit-btn" class="btn-link" hidden>+ Switch to New Card</button>
+            </div>
+            <input type="hidden" id="editing-id" value="" />
+            <input type="hidden" id="editing-is-builtin" value="false" />
+
+            <div class="form-field">
+              <label for="up-name">Card Name *</label>
+              <input type="text" id="up-name" required placeholder="e.g. Karpagam Bridal Aari Blouse" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label for="up-target">Website Page</label>
+                <select id="up-target">
+                  <option value="collections">Our Signature Collections (Main Page)</option>
+                  <option value="royal">The Royal Luxury Collection Page</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="up-category">Category</label>
+                <select id="up-category">
+                  <option value="Custom Designs">Custom Designs</option>
+                  <option value="Bridal">Bridal</option>
+                  <option value="Silk Sarees">Silk Sarees</option>
+                  <option value="Festive">Festive</option>
+                  <option value="Lehengas">Lehengas</option>
+                  <option value="Kids' Wear">Kids' Wear</option>
+                  <option value="Casual">Casual</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label for="up-fabric">Fabric</label>
+                <input type="text" id="up-fabric" placeholder="e.g. Kanchipuram Silk" value="Kanchipuram Silk" />
+              </div>
+              <div class="form-field">
+                <label for="up-color">Main Colour</label>
+                <select id="up-color">
+                  <option value="Kumkum Maroon">Kumkum Maroon</option>
+                  <option value="Antique Gold">Antique Gold</option>
+                  <option value="Peacock Teal">Peacock Teal</option>
+                  <option value="Marigold">Marigold</option>
+                  <option value="Ivory Cream">Ivory Cream</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label for="up-occasion">Occasion</label>
+                <select id="up-occasion">
+                  <option value="Wedding / Muhurtham">Wedding / Muhurtham</option>
+                  <option value="Reception / Sangeet">Reception / Sangeet</option>
+                  <option value="Engagement / Nichayathartham">Engagement / Nichayathartham</option>
+                  <option value="Festive (Diwali / Pongal)">Festive (Diwali / Pongal)</option>
+                  <option value="Naming / Cradle Ceremony">Naming / Cradle Ceremony</option>
+                  <option value="Intimate / Casual Celebration">Intimate / Casual Celebration</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="up-timeline">Making Time</label>
+                <input type="text" id="up-timeline" value="3 Weeks" />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="up-work">Work Details</label>
+              <input type="text" id="up-work" placeholder="e.g. Hand Aari + Zari + Custom Tailoring" />
+            </div>
+
+            <div class="form-field">
+              <label for="up-desc">Short Description</label>
+              <textarea id="up-desc" rows="2" placeholder="Simple 1-2 line description for customers..."></textarea>
+            </div>
+
+            <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.86rem; margin-bottom:1rem; cursor:pointer;">
+              <input type="checkbox" id="up-real-gold" />
+              <span>Uses genuine 22K gold coins (only check if real gold coins are stitched on this piece)</span>
+            </label>
+
+            <div class="form-field">
+              <label>Collection / Blouse Photos (Add or Replace Angles) *</label>
+              <div class="upload-dropzone" id="up-angles-drop">
+                <strong>+ Tap to add or replace photos</strong>
+                <div style="font-size:0.8rem; color:var(--color-text-muted);">Remove any old photo with × and upload new angles</div>
+                <input type="file" id="up-angles-input" accept="image/*" multiple hidden />
+              </div>
+              <div class="upload-preview-grid" id="up-angle-previews"></div>
+            </div>
+
+            <div class="form-field">
+              <label>Colour Option + Matching Saree Photos</label>
+              <div class="form-row">
+                <input type="text" id="up-pairing-color" placeholder="Colour name (e.g. Royal Blue)" />
+                <input type="text" id="up-pairing-saree" placeholder="Matching saree (e.g. Ivory Silk Saree)" />
+              </div>
+              <div class="upload-dropzone" id="up-pairing-drop" style="margin-top:0.5rem;">
+                <span>+ Add Colour / Saree Pairing Photo</span>
+                <input type="file" id="up-pairing-input" accept="image/*" multiple hidden />
+              </div>
+              <div class="upload-preview-grid" id="up-pairing-previews"></div>
+            </div>
+
+            <div class="form-feedback" id="upload-status" role="status" aria-live="polite" hidden></div>
+
+            <button type="submit" id="save-card-btn" class="btn btn-primary btn-full btn-lg">Publish Card Live</button>
+          </form>
+
+          <!-- ALL WEBSITE COLLECTIONS LIST -->
+          <div style="display:grid; gap:1.5rem;">
+            <div class="builder-box">
+              <h2 style="font-family:var(--font-serif); color:var(--color-maroon); margin-top:0; margin-bottom:0.35rem;">All Website Collection Images</h2>
+              <p style="font-size:0.84rem; color:var(--color-text-muted); margin-top:0;">
+                Click <strong>Edit / Replace Images</strong> on any card below to swap its photos or edit its text live.
+              </p>
+              <div class="owner-items-list" id="owner-items-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/upload.js"></script>
+</body>
+</html>
