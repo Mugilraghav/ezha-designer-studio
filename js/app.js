@@ -976,9 +976,8 @@
     });
   }
 
-  /* ==================== ENQUIRY FORM ==================== */
-  function populateDressDropdown() {
-    const select = document.getElementById("inq-dress");
+  /* ==================== ENQUIRY FORM & CALLBACK POPUP MODAL ==================== */
+  function populateSingleDressSelect(select) {
     if (!select) return;
     const current = select.value;
     select.innerHTML = `
@@ -997,21 +996,26 @@
     }
   }
 
-  function getFormData() {
+  function populateDressDropdown() {
+    populateSingleDressSelect(document.getElementById("inq-dress"));
+    populateSingleDressSelect(document.getElementById("cb-inq-dress"));
+  }
+
+  function getFormData(prefix = "") {
     return {
-      name: document.getElementById("inq-name").value.trim(),
-      phone: document.getElementById("inq-phone").value.trim(),
-      dress: document.getElementById("inq-dress").value,
-      occasion: document.getElementById("inq-occasion").value,
-      neededBy: document.getElementById("inq-date").value || "Flexible",
-      message: document.getElementById("inq-message").value.trim() || "Please share fabric & custom options."
+      name: document.getElementById(`${prefix}inq-name`).value.trim(),
+      phone: document.getElementById(`${prefix}inq-phone`).value.trim(),
+      dress: document.getElementById(`${prefix}inq-dress`).value,
+      occasion: document.getElementById(`${prefix}inq-occasion`).value,
+      neededBy: document.getElementById(`${prefix}inq-date`).value || "Flexible",
+      message: document.getElementById(`${prefix}inq-message`).value.trim() || "Please share fabric & custom options."
     };
   }
 
-  function validateForm(data) {
-    const feedback = document.getElementById("form-feedback");
-    const nameInput = document.getElementById("inq-name");
-    const phoneInput = document.getElementById("inq-phone");
+  function validateForm(data, prefix = "") {
+    const feedback = document.getElementById(`${prefix}form-feedback`);
+    const nameInput = document.getElementById(`${prefix}inq-name`);
+    const phoneInput = document.getElementById(`${prefix}inq-phone`);
     const digitsCount = data.phone.replace(/\D/g, "").length;
     const isNameValid = data.name.length > 0;
     const isPhoneValid = digitsCount >= 7;
@@ -1032,16 +1036,16 @@
     return true;
   }
 
-  function setupEnquiryForm() {
-    const form = document.getElementById("enquiry-form");
-    if (!form) return;
-    const feedback = document.getElementById("form-feedback");
-    const waBtn = document.getElementById("form-whatsapp-btn");
+  function bindEnquiryForm(formId, waBtnId, prefix = "") {
+    const form = document.getElementById(formId);
+    const waBtn = document.getElementById(waBtnId);
+    const feedback = document.getElementById(`${prefix}form-feedback`);
+    if (!form || !waBtn || !feedback) return;
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const data = getFormData();
-      if (!validateForm(data)) return;
+      const data = getFormData(prefix);
+      if (!validateForm(data, prefix)) return;
 
       const subject = `Ezha Karur Studio Enquiry — ${data.dress} (${data.name})`;
       const body = `Vanakkam Ezha Designer Studio Karur,\n\nName: ${data.name}\nPhone/WhatsApp: ${data.phone}\nOutfit / Service: ${data.dress}\nOccasion: ${data.occasion}\nNeeded By: ${data.neededBy}\n\nNotes:\n${data.message}`;
@@ -1056,8 +1060,8 @@
     });
 
     waBtn.addEventListener("click", () => {
-      const data = getFormData();
-      if (!validateForm(data)) return;
+      const data = getFormData(prefix);
+      if (!validateForm(data, prefix)) return;
 
       const waText = `Vanakkam Ezha Designer Studio Karur!\nName: ${data.name}\nPhone: ${data.phone}\nOutfit/Service: ${data.dress}\nOccasion: ${data.occasion}\nNeeded By: ${data.neededBy}\nNotes: ${data.message}`;
 
@@ -1071,6 +1075,52 @@
     });
   }
 
+  function setupEnquiryForm() {
+    bindEnquiryForm("enquiry-form", "form-whatsapp-btn", "");
+    bindEnquiryForm("cb-enquiry-form", "cb-form-whatsapp-btn", "cb-");
+  }
+
+  function openCallbackModal(dressValue, prefillMessage) {
+    const modal = document.getElementById("callback-enquiry-modal");
+    if (!modal) {
+      jumpToEnquiryForm(dressValue, prefillMessage);
+      return;
+    }
+    const select = document.getElementById("cb-inq-dress");
+    if (select && dressValue) {
+      if (!Array.from(select.options).some((o) => o.value === dressValue)) {
+        const opt = document.createElement("option");
+        opt.value = dressValue;
+        opt.textContent = dressValue;
+        select.appendChild(opt);
+      }
+      select.value = dressValue;
+    }
+    const msgEl = document.getElementById("cb-inq-message");
+    if (msgEl && prefillMessage) {
+      msgEl.value = prefillMessage;
+    }
+    const feedback = document.getElementById("cb-form-feedback");
+    if (feedback) {
+      feedback.hidden = true;
+      feedback.classList.remove("is-error");
+    }
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    const nameInput = document.getElementById("cb-inq-name");
+    if (nameInput) nameInput.focus();
+  }
+
+  function closeCallbackModal() {
+    const modal = document.getElementById("callback-enquiry-modal");
+    if (!modal) return;
+    modal.hidden = true;
+    const dressModal = document.getElementById("dress-modal");
+    if (!dressModal || dressModal.hidden) {
+      document.body.style.overflow = "";
+    }
+  }
+
   /* ==================== SIGNATURE PAGE INTERACTIVE BUILDER ==================== */
   function setupSignatureBuilder() {
     const btnWa = document.getElementById("sig-builder-wa");
@@ -1082,20 +1132,29 @@
     const previewBox = document.getElementById("sig-ref-preview-box");
     const previewImg = document.getElementById("sig-ref-preview-img");
     const previewName = document.getElementById("sig-ref-preview-name");
+    const statusNote = document.getElementById("sig-ref-status-note");
     const clearBtn = document.getElementById("sig-ref-clear-btn");
+
     let uploadedRefName = "";
+    let uploadedRefUrl = "";
+    let activeUploadPromise = null;
 
     function getComboSummary() {
       const saree = document.getElementById("sig-saree-select").value;
       const aari = document.getElementById("sig-aari-select").value;
       const blouse = document.getElementById("sig-blouse-select").value;
       const notes = document.getElementById("sig-notes").value.trim();
-      return { saree, aari, blouse, notes, refFile: uploadedRefName };
+      return { saree, aari, blouse, notes, refFile: uploadedRefName, refUrl: uploadedRefUrl };
     }
 
     function updateBuilderLinks() {
       const c = getComboSummary();
-      const refLine = c.refFile ? `\nReference Picture: ${c.refFile} (I will attach this photo here)` : "";
+      let refLine = "";
+      if (c.refUrl) {
+        refLine = `\nReference Picture: ${c.refUrl}`;
+      } else if (c.refFile) {
+        refLine = `\nReference Picture: ${c.refFile}`;
+      }
       const text = `Vanakkam Ezha Designer Studio Karur!\nI want to design a Signature Bridal Set:\n1. Plain Saree: ${c.saree}\n2. Aari Embroidery: ${c.aari}\n3. Custom Blouse: ${c.blouse}${c.notes ? `\nNotes: ${c.notes}` : ""}${refLine}`;
       btnWa.href = buildWhatsappUrl(text);
       btnEmail.href = buildMailtoUrl("Signature Bridal Set Enquiry (Plain Saree + Aari + Blouse)", text);
@@ -1114,8 +1173,13 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         uploadedRefName = file.name;
+        uploadedRefUrl = "";
         if (fileNameLabel) fileNameLabel.textContent = file.name;
         if (previewName) previewName.textContent = file.name;
+        if (statusNote) {
+          statusNote.textContent = "Uploading reference photo so it sends directly to our contact number...";
+          statusNote.className = "sig-ref-status";
+        }
 
         const reader = new FileReader();
         reader.onload = () => {
@@ -1124,12 +1188,52 @@
         };
         reader.readAsDataURL(file);
         updateBuilderLinks();
+
+        if (window.EZHA_STORAGE && typeof window.EZHA_STORAGE.uploadCustomerRefImage === "function") {
+          activeUploadPromise = window.EZHA_STORAGE.uploadCustomerRefImage(file)
+            .then((publicUrl) => {
+              uploadedRefUrl = publicUrl;
+              if (statusNote) {
+                statusNote.textContent = "✓ Ready — your uploaded picture link is included in WhatsApp & Email!";
+              }
+              updateBuilderLinks();
+            })
+            .catch(() => {
+              if (statusNote) {
+                statusNote.textContent = "Preview saved — please attach the selected image when WhatsApp or Email opens.";
+              }
+            })
+            .finally(() => {
+              activeUploadPromise = null;
+            });
+        }
       });
     }
+
+    // Ensure WhatsApp/Email click waits briefly if cloud upload is still finishing
+    btnWa.addEventListener("click", (e) => {
+      if (activeUploadPromise) {
+        e.preventDefault();
+        activeUploadPromise.then(() => {
+          window.open(btnWa.href, "_blank", "noopener,noreferrer");
+        });
+      }
+    });
+
+    btnEmail.addEventListener("click", (e) => {
+      if (activeUploadPromise) {
+        e.preventDefault();
+        activeUploadPromise.then(() => {
+          window.location.href = btnEmail.href;
+        });
+      }
+    });
 
     if (clearBtn && uploadInput && previewBox) {
       clearBtn.addEventListener("click", () => {
         uploadedRefName = "";
+        uploadedRefUrl = "";
+        activeUploadPromise = null;
         uploadInput.value = "";
         previewImg.src = "";
         previewBox.hidden = true;
@@ -1280,14 +1384,24 @@
     if (fillFormBtn) {
       fillFormBtn.addEventListener("click", () => {
         const dress = findPieceById(state.activeDressId);
-        closeDressModal();
         if (dress) {
           const pairing = state.activePairingNote ? ` Colour/Saree: ${state.activePairingNote}.` : "";
-          jumpToEnquiryForm(
+          openCallbackModal(
             `${loc(dress.name)} (${dress.code})`,
             `Preferred Size: ${state.activeSize}.${pairing} Please share custom options and dates.`
           );
+        } else {
+          openCallbackModal("Custom Consultation", "Please share custom bridal blouse options and dates.");
         }
+      });
+    }
+
+    const callbackModal = document.getElementById("callback-enquiry-modal");
+    const closeCallbackBtn = document.getElementById("close-callback-modal");
+    if (callbackModal && closeCallbackBtn) {
+      closeCallbackBtn.addEventListener("click", closeCallbackModal);
+      callbackModal.addEventListener("click", (e) => {
+        if (e.target.id === "callback-enquiry-modal") closeCallbackModal();
       });
     }
 
@@ -1349,6 +1463,10 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
+      if (callbackModal && !callbackModal.hidden) {
+        closeCallbackModal();
+        return;
+      }
       if (dressModal && !dressModal.hidden) closeDressModal();
       if (savedDrawer && !savedDrawer.hidden) {
         savedDrawer.hidden = true;

@@ -4313,3 +4313,28 @@ textarea {
     opacity: 0.72;
   }
 }
+
+/* ==========================================================================
+   REQUEST CALLBACK ENQUIRY POPUP MODAL & REFERENCE UPLOAD STATUS
+   ========================================================================== */
+.callback-modal-backdrop {
+  z-index: 220;
+}
+
+.callback-modal-panel {
+  width: min(100%, 600px);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.callback-enquiry-card {
+  box-shadow: var(--shadow-modal);
+  padding-top: 2.35rem;
+}
+
+.sig-ref-status {
+  color: var(--color-teal-dark) !important;
+  font-weight: 600;
+}

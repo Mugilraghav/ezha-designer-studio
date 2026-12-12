@@ -8,6 +8,7 @@ window.EZHA_STORAGE = (function () {
   const SUPABASE_URL = "https://ozrrhxvmqepaflmbtgen.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_5PMXuwW3gZQPgHUWJlR1Rg_Ssh40jZs";
   const BUCKET_NAME = "ezha-collections";
+  const CUSTOMER_REF_BUCKET = "ezha-customer-refs";
 
   const CUSTOM_ITEMS_KEY = "ezha_owner_collections_v1";
   const OVERRIDES_KEY = "ezha_owner_overrides_v1";
@@ -208,6 +209,62 @@ window.EZHA_STORAGE = (function () {
     return data.publicUrl;
   }
 
+  function fileToJpegBlob(file, maxEdge = 1400, quality = 0.85) {
+    return new Promise((resolve) => {
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(objectUrl);
+        let { width, height } = img;
+        if (width > maxEdge || height > maxEdge) {
+          const ratio = Math.min(maxEdge / width, maxEdge / height);
+          width = Math.max(1, Math.round(width * ratio));
+          height = Math.max(1, Math.round(height * ratio));
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(file);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => resolve(blob || file),
+          "image/jpeg",
+          quality
+        );
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        resolve(file);
+      };
+      img.src = objectUrl;
+    });
+  }
+
+  /**
+   * Compresses and uploads a customer reference image to public Supabase Storage
+   * so its HTTPS URL can be sent directly along with WhatsApp/Email enquiries.
+   */
+  async function uploadCustomerRefImage(file) {
+    if (!sbClient || !file) throw new Error("Cloud storage is unavailable.");
+    const blob = await fileToJpegBlob(file);
+    const mime = blob.type === "image/png" || blob.type === "image/webp" ? blob.type : "image/jpeg";
+    const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
+    const path = `ref/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+    const { error } = await sbClient.storage.from(CUSTOMER_REF_BUCKET).upload(path, blob, {
+      contentType: mime,
+      upsert: false
+    });
+    if (error) throw error;
+
+    const { data } = sbClient.storage.from(CUSTOMER_REF_BUCKET).getPublicUrl(path);
+    return data.publicUrl;
+  }
+
   async function upsertCollectionRecord({ id, target, isBuiltin, data }) {
     if (isBuiltin) {
       cloudOverrides = { ...(getOverrides()), [id]: { ...data, id, target } };
@@ -263,6 +320,7 @@ window.EZHA_STORAGE = (function () {
     saveBannerConfig,
     resetBannerConfig,
     uploadImageToCloud,
+    uploadCustomerRefImage,
     upsertCollectionRecord,
     deleteCollectionRecord
   };

@@ -80,7 +80,7 @@
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=20261212b" />
 </head>
 <body data-page="royal">
   <a class="skip-link" href="#main-content" data-i18n="a11y.skipToContent">Skip to main content</a>
@@ -307,7 +307,7 @@
             <div class="detail-cta-row">
               <a id="modal-email-btn" href="#" class="btn btn-primary">✉ <span data-i18n="detail.enquireEmail">Email Enquiry</span></a>
               <button type="button" id="modal-save-btn" class="btn btn-secondary">♡ <span data-i18n="detail.savePiece">Save</span></button>
-              <a href="index.html#contact" class="btn btn-outline-dark">✎ <span data-i18n="detail.fillForm">Request Callback</span></a>
+              <button type="button" id="modal-fill-form-btn" class="btn btn-outline-dark">✎ <span data-i18n="detail.fillForm">Request Callback</span></button>
             </div>
           </div>
 
@@ -316,6 +316,77 @@
             <div class="detail-reviews__list" id="modal-reviews-list"></div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Request Callback Enquiry Popup Modal -->
+  <div class="modal-backdrop callback-modal-backdrop" id="callback-enquiry-modal" role="dialog" aria-modal="true" aria-labelledby="cb-form-title" hidden>
+    <div class="modal-panel callback-modal-panel">
+      <button type="button" class="modal-close" id="close-callback-modal" aria-label="Close enquiry popup">&times;</button>
+      <div class="enquiry-form-card callback-enquiry-card">
+        <h3 class="enquiry-form-card__title" id="cb-form-title" data-i18n="form.title">Send an Enquiry</h3>
+        <p class="enquiry-form-card__sub" data-i18n="form.sub">
+          Share your details below to open a ready-to-send email or WhatsApp message.
+        </p>
+
+        <form id="cb-enquiry-form" novalidate>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="cb-inq-name" data-i18n="form.name">Your Name *</label>
+              <input type="text" id="cb-inq-name" name="name" required placeholder="e.g. Janani Krishnan" />
+            </div>
+            <div class="form-field">
+              <label for="cb-inq-phone" data-i18n="form.phone">Phone / WhatsApp Number *</label>
+              <input type="tel" id="cb-inq-phone" name="phone" required placeholder="+91 98XXX XXXXX" />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="cb-inq-dress" data-i18n="form.dress">Selected Outfit / Service</label>
+            <select id="cb-inq-dress" name="dress">
+              <option value="Custom Consultation" data-i18n="form.customOption">Custom Bridal Blouse / General Talk</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="cb-inq-occasion" data-i18n="form.occasion">Occasion</label>
+              <select id="cb-inq-occasion" name="occasion">
+                <option value="Wedding / Muhurtham">Wedding / Muhurtham</option>
+                <option value="Reception / Sangeet">Reception / Sangeet</option>
+                <option value="Engagement / Nichayathartham">Engagement / Nichayathartham</option>
+                <option value="Festive (Diwali / Pongal)">Festive (Diwali / Pongal)</option>
+                <option value="Naming / Cradle Ceremony">Naming / Cradle Ceremony</option>
+                <option value="Intimate / Casual Celebration">Intimate / Casual Celebration</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="cb-inq-date" data-i18n="form.date">Needed-by Date</label>
+              <input type="date" id="cb-inq-date" name="neededBy" />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="cb-inq-message" data-i18n="form.message">Message (Saree colour, blouse style, or notes)</label>
+            <textarea
+              id="cb-inq-message"
+              name="message"
+              rows="3"
+              placeholder="Share preferred colours, Aari work preference, blouse sleeve style, or custom notes..."
+            ></textarea>
+          </div>
+
+          <div class="form-feedback" id="cb-form-feedback" role="status" aria-live="polite" hidden></div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-full" data-i18n="form.submitEmail">Send via Email</button>
+            <button type="button" class="btn btn-whatsapp btn-full" id="cb-form-whatsapp-btn">
+              <svg class="wa-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.08c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.18-4.95-4.38-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.26-.29.58-.36.77-.36.19 0 .38 0 .55.01.18.01.42-.07.66.5.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.15.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
+              <span data-i18n="form.submitWa">Send via WhatsApp</span>
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
@@ -338,9 +409,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/storage.js?v=20261212b"></script>
+  <script src="js/i18n.js?v=20261212b"></script>
+  <script src="js/data.js?v=20261212b"></script>
+  <script src="js/app.js?v=20261212b"></script>
 </body>
 </html>

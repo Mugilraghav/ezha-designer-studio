@@ -21,7 +21,7 @@ window.EZHA_I18N = {
     "nav.callBtn": "Call Studio",
 
     "hero.eyebrow": "The art of Indian couture",
-    "hero.title": "EZHA Designer Studio – Where Tradition Meets Elegance",
+    "hero.title": "Custom Bridal Blouses.<br />Made Just for You.",
     "hero.scrollCue": "Scroll down to view collections",
     "hero.browseCta": "Custom Blouse Design",
     "hero.enquireCta": "Explore Royal Luxury",
