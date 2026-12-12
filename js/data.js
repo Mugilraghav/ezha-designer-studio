@@ -3,10 +3,10 @@
    ========================================================================== */
 
 window.EZHA_CONFIG = {
-  phoneDisplay: "+91 98400 72108",
-  phoneHref: "tel:+919840072108",
-  whatsappNumber: "919840072108",
-  email: "atelier@ezhadesignerstudio.com",
+  phoneDisplay: "+91 73588 04762",
+  phoneHref: "tel:+917358804762",
+  whatsappNumber: "917358804762",
+  email: "ezhaorders@gmail.com",
 
   festiveBanner: {
     enabled: true,

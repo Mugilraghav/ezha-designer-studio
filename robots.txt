@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /studio-upload.html
+
+Sitemap: https://ezha.co.in/sitemap.xml
