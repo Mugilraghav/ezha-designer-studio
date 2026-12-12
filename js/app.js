@@ -419,35 +419,62 @@
   }
 
   /* ==================== CATEGORIES & FILTERS ==================== */
+  function formatCategoryOptionLabel(cat, count) {
+    if (state.lang === "ta") {
+      return `${cat.icon}  ${t(cat.key)} (${count} ${count === 1 ? "ஆடை" : "ஆடைகள்"})`;
+    }
+    return `${cat.icon}  ${t(cat.key)} (${count} ${count === 1 ? "piece" : "pieces"})`;
+  }
+
   function renderCategories() {
+    const catSelect = document.getElementById("filter-category");
     const container = document.getElementById("category-cards");
-    if (!container) return;
-    container.innerHTML = "";
-
     const pieces = getCollectionPieces();
-    window.EZHA_CATEGORIES.forEach((cat) => {
-      const count =
-        cat.id === "all"
-          ? pieces.length
-          : pieces.filter((d) => d.category === cat.id).length;
 
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `category-card${state.activeCategory === cat.id ? " is-active" : ""}`;
-      btn.setAttribute("role", "tab");
-      btn.setAttribute("aria-selected", String(state.activeCategory === cat.id));
-      btn.innerHTML = `
-        <span class="category-card__icon" aria-hidden="true">${cat.icon}</span>
-        <span class="category-card__name">${t(cat.key)}</span>
-        <span class="category-card__count">${count} ${count === 1 ? "piece" : "pieces"}</span>
-      `;
-      btn.addEventListener("click", () => {
-        state.activeCategory = cat.id;
-        renderCategories();
-        renderLookbook();
+    if (catSelect) {
+      catSelect.innerHTML = "";
+      window.EZHA_CATEGORIES.forEach((cat) => {
+        const count =
+          cat.id === "all"
+            ? pieces.length
+            : pieces.filter((d) => d.category === cat.id).length;
+
+        const opt = document.createElement("option");
+        opt.value = cat.id;
+        opt.textContent = formatCategoryOptionLabel(cat, count);
+        catSelect.appendChild(opt);
       });
-      container.appendChild(btn);
-    });
+      catSelect.value = window.EZHA_CATEGORIES.some((c) => c.id === state.activeCategory)
+        ? state.activeCategory
+        : "all";
+    }
+
+    if (container) {
+      container.innerHTML = "";
+      window.EZHA_CATEGORIES.forEach((cat) => {
+        const count =
+          cat.id === "all"
+            ? pieces.length
+            : pieces.filter((d) => d.category === cat.id).length;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `category-card${state.activeCategory === cat.id ? " is-active" : ""}`;
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", String(state.activeCategory === cat.id));
+        btn.innerHTML = `
+          <span class="category-card__icon" aria-hidden="true">${cat.icon}</span>
+          <span class="category-card__name">${t(cat.key)}</span>
+          <span class="category-card__count">${count} ${count === 1 ? "piece" : "pieces"}</span>
+        `;
+        btn.addEventListener("click", () => {
+          state.activeCategory = cat.id;
+          renderCategories();
+          renderLookbook();
+        });
+        container.appendChild(btn);
+      });
+    }
   }
 
   function populateFilterControls() {
@@ -1084,16 +1111,25 @@
     const menuBtn = document.getElementById("mobile-menu-btn");
     const mobileDrawer = document.getElementById("mobile-nav-drawer");
     if (menuBtn && mobileDrawer) {
+      const closeMobileNav = () => {
+        mobileDrawer.hidden = true;
+        menuBtn.setAttribute("aria-expanded", "false");
+      };
       menuBtn.addEventListener("click", () => {
         const open = mobileDrawer.hidden;
         mobileDrawer.hidden = !open;
         menuBtn.setAttribute("aria-expanded", String(open));
       });
       mobileDrawer.querySelectorAll("a").forEach((link) => {
-        link.addEventListener("click", () => {
-          mobileDrawer.hidden = true;
-          menuBtn.setAttribute("aria-expanded", "false");
-        });
+        link.addEventListener("click", closeMobileNav);
+      });
+      document.addEventListener("click", (e) => {
+        if (!mobileDrawer.hidden && !mobileDrawer.contains(e.target) && !menuBtn.contains(e.target)) {
+          closeMobileNav();
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !mobileDrawer.hidden) closeMobileNav();
       });
     }
 
@@ -1149,8 +1185,15 @@
       });
     }
 
+    const catSelect = document.getElementById("filter-category");
     const occSelect = document.getElementById("filter-occasion");
     const fabSelect = document.getElementById("filter-fabric");
+    if (catSelect) {
+      catSelect.addEventListener("change", (e) => {
+        state.activeCategory = e.target.value;
+        renderLookbook();
+      });
+    }
     if (occSelect) {
       occSelect.addEventListener("change", (e) => {
         state.activeOccasion = e.target.value;
@@ -1169,6 +1212,7 @@
       state.activeOccasion = "all";
       state.activeFabric = "all";
       state.activeColor = "all";
+      if (catSelect) catSelect.value = "all";
       if (occSelect) occSelect.value = "all";
       if (fabSelect) fabSelect.value = "all";
       renderCategories();
