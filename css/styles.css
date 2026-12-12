@@ -4436,6 +4436,11 @@ textarea {
   color: var(--color-text-muted);
 }
 
+.filter-group--category {
+  min-width: min(100%, 250px);
+  flex: 0 1 280px;
+}
+
 @media (max-width: 480px) {
   .collections-pagination {
     gap: 0.5rem;

@@ -29,12 +29,10 @@ window.EZHA_CONFIG = {
 window.EZHA_CATEGORIES = [
   { id: "all", key: "cat.all", icon: "❖" },
   { id: "Bridal", key: "cat.bridal", icon: "♛" },
-  { id: "Custom Designs", key: "cat.customDesigns", icon: "✎" },
-  { id: "Silk Sarees", key: "cat.silkSarees", icon: "◈" },
   { id: "Festive", key: "cat.festive", icon: "✺" },
-  { id: "Lehengas", key: "cat.lehengas", icon: "❋" },
-  { id: "Kids' Wear", key: "cat.kidsWear", icon: "✿" },
-  { id: "Casual", key: "cat.casual", icon: "❧" }
+  { id: "Casual", key: "cat.casual", icon: "❧" },
+  { id: "Custom Designs", key: "cat.customDesigns", icon: "✎" },
+  { id: "Kids' Wear", key: "cat.kidsWear", icon: "✿" }
 ];
 
 window.EZHA_COLOR_OPTIONS = [

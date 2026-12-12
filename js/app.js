@@ -1130,21 +1130,118 @@
     return true;
   }
 
+  /* ==================== SHARED CLOUD REFERENCE UPLOADER ==================== */
+  /**
+   * Wires an image upload button, preview card, clear action, and Supabase cloud upload.
+   * Returns accessors so forms & builders include the hosted picture URL when sending.
+   */
+  function bindReferenceUpload({ prefix, defaultLabel, onChange }) {
+    const uploadInput = document.getElementById(`${prefix}ref-upload`);
+    const fileNameLabel = document.getElementById(`${prefix}ref-filename`);
+    const previewBox = document.getElementById(`${prefix}ref-preview-box`);
+    const previewImg = document.getElementById(`${prefix}ref-preview-img`);
+    const previewName = document.getElementById(`${prefix}ref-preview-name`);
+    const statusNote = document.getElementById(`${prefix}ref-status-note`);
+    const clearBtn = document.getElementById(`${prefix}ref-clear-btn`);
+
+    let refFileName = "";
+    let refPublicUrl = "";
+    let pendingUpload = null;
+
+    if (uploadInput && previewBox && previewImg) {
+      uploadInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        refFileName = file.name;
+        refPublicUrl = "";
+        if (fileNameLabel) fileNameLabel.textContent = file.name;
+        if (previewName) previewName.textContent = file.name;
+        if (statusNote) {
+          statusNote.textContent = "Uploading reference photo so it sends directly to our contact number...";
+          statusNote.className = "sig-ref-status";
+        }
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          previewImg.src = String(reader.result || "");
+          previewBox.hidden = false;
+        };
+        reader.readAsDataURL(file);
+        if (onChange) onChange();
+
+        if (window.EZHA_STORAGE && typeof window.EZHA_STORAGE.uploadCustomerRefImage === "function") {
+          pendingUpload = window.EZHA_STORAGE.uploadCustomerRefImage(file)
+            .then((publicUrl) => {
+              refPublicUrl = publicUrl;
+              if (statusNote) {
+                statusNote.textContent = "✓ Ready — your uploaded picture link is included in WhatsApp & Email!";
+              }
+              if (onChange) onChange();
+            })
+            .catch(() => {
+              if (statusNote) {
+                statusNote.textContent = "Preview saved — please attach the selected image when WhatsApp or Email opens.";
+              }
+            })
+            .finally(() => {
+              pendingUpload = null;
+            });
+        }
+      });
+    }
+
+    if (clearBtn && uploadInput && previewBox) {
+      clearBtn.addEventListener("click", () => {
+        refFileName = "";
+        refPublicUrl = "";
+        pendingUpload = null;
+        uploadInput.value = "";
+        previewImg.src = "";
+        previewBox.hidden = true;
+        if (fileNameLabel) fileNameLabel.textContent = defaultLabel;
+        if (onChange) onChange();
+      });
+    }
+
+    return {
+      getRefLine() {
+        if (refPublicUrl) return `\nReference Picture: ${refPublicUrl}`;
+        if (refFileName) return `\nReference Picture: ${refFileName}`;
+        return "";
+      },
+      waitIfUploading() {
+        return pendingUpload || Promise.resolve();
+      }
+    };
+  }
+
   function bindEnquiryForm(formId, waBtnId, prefix = "") {
     const form = document.getElementById(formId);
     const waBtn = document.getElementById(waBtnId);
     const feedback = document.getElementById(`${prefix}form-feedback`);
     if (!form || !waBtn || !feedback) return;
 
-    form.addEventListener("submit", (e) => {
+    const uploader = bindReferenceUpload({
+      prefix: `${prefix}inq-`,
+      defaultLabel: t("form.uploadPlaceholder")
+    });
+
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const data = getFormData(prefix);
       if (!validateForm(data, prefix)) return;
 
-      const subject = `Ezha Karur Studio Enquiry — ${data.dress} (${data.name})`;
-      const body = `Vanakkam Ezha Designer Studio Karur,\n\nName: ${data.name}\nPhone/WhatsApp: ${data.phone}\nOutfit / Service: ${data.dress}\nOccasion: ${data.occasion}\nNeeded By: ${data.neededBy}\n\nNotes:\n${data.message}`;
-
       feedback.hidden = false;
+      feedback.textContent =
+        state.lang === "ta"
+          ? "உங்கள் மின்னஞ்சல் செயலி திறக்கப்படுகிறது!"
+          : `Preparing your email enquiry for "${data.dress}"...`;
+
+      await uploader.waitIfUploading();
+      const refLine = uploader.getRefLine();
+      const subject = `Ezha Karur Studio Enquiry — ${data.dress} (${data.name})`;
+      const body = `Vanakkam Ezha Designer Studio Karur,\n\nName: ${data.name}\nPhone/WhatsApp: ${data.phone}\nOutfit / Service: ${data.dress}\nOccasion: ${data.occasion}\nNeeded By: ${data.neededBy}\n\nNotes:\n${data.message}${refLine}`;
+
       feedback.textContent =
         state.lang === "ta"
           ? "உங்கள் மின்னஞ்சல் செயலி திறக்கப்படுகிறது!"
@@ -1153,13 +1250,20 @@
       window.location.href = buildMailtoUrl(subject, body);
     });
 
-    waBtn.addEventListener("click", () => {
+    waBtn.addEventListener("click", async () => {
       const data = getFormData(prefix);
       if (!validateForm(data, prefix)) return;
 
-      const waText = `Vanakkam Ezha Designer Studio Karur!\nName: ${data.name}\nPhone: ${data.phone}\nOutfit/Service: ${data.dress}\nOccasion: ${data.occasion}\nNeeded By: ${data.neededBy}\nNotes: ${data.message}`;
-
       feedback.hidden = false;
+      feedback.textContent =
+        state.lang === "ta"
+          ? "உங்கள் வாட்ஸ்அப் செய்தி தயாராகிறது!"
+          : "Preparing your WhatsApp enquiry details...";
+
+      await uploader.waitIfUploading();
+      const refLine = uploader.getRefLine();
+      const waText = `Vanakkam Ezha Designer Studio Karur!\nName: ${data.name}\nPhone: ${data.phone}\nOutfit/Service: ${data.dress}\nOccasion: ${data.occasion}\nNeeded By: ${data.neededBy}\nNotes: ${data.message}${refLine}`;
+
       feedback.textContent =
         state.lang === "ta"
           ? "உங்கள் வாட்ஸ்அப் செய்தி தயாராகிவிட்டது!"
@@ -1221,38 +1325,29 @@
     const btnEmail = document.getElementById("sig-builder-email");
     if (!btnWa || !btnEmail) return;
 
-    const uploadInput = document.getElementById("sig-ref-upload");
-    const fileNameLabel = document.getElementById("sig-ref-filename");
-    const previewBox = document.getElementById("sig-ref-preview-box");
-    const previewImg = document.getElementById("sig-ref-preview-img");
-    const previewName = document.getElementById("sig-ref-preview-name");
-    const statusNote = document.getElementById("sig-ref-status-note");
-    const clearBtn = document.getElementById("sig-ref-clear-btn");
-
-    let uploadedRefName = "";
-    let uploadedRefUrl = "";
-    let activeUploadPromise = null;
-
     function getComboSummary() {
       const saree = document.getElementById("sig-saree-select").value;
       const aari = document.getElementById("sig-aari-select").value;
       const blouse = document.getElementById("sig-blouse-select").value;
       const notes = document.getElementById("sig-notes").value.trim();
-      return { saree, aari, blouse, notes, refFile: uploadedRefName, refUrl: uploadedRefUrl };
+      return { saree, aari, blouse, notes };
     }
+
+    let uploader = null;
 
     function updateBuilderLinks() {
       const c = getComboSummary();
-      let refLine = "";
-      if (c.refUrl) {
-        refLine = `\nReference Picture: ${c.refUrl}`;
-      } else if (c.refFile) {
-        refLine = `\nReference Picture: ${c.refFile}`;
-      }
+      const refLine = uploader ? uploader.getRefLine() : "";
       const text = `Vanakkam Ezha Designer Studio Karur!\nI want to design a Signature Bridal Set:\n1. Plain Saree: ${c.saree}\n2. Aari Embroidery: ${c.aari}\n3. Custom Blouse: ${c.blouse}${c.notes ? `\nNotes: ${c.notes}` : ""}${refLine}`;
       btnWa.href = buildWhatsappUrl(text);
       btnEmail.href = buildMailtoUrl("Signature Bridal Set Enquiry (Plain Saree + Aari + Blouse)", text);
     }
+
+    uploader = bindReferenceUpload({
+      prefix: "sig-",
+      defaultLabel: "Share a blouse, saree, or Aari inspiration photo",
+      onChange: updateBuilderLinks
+    });
 
     ["sig-saree-select", "sig-aari-select", "sig-blouse-select", "sig-notes"].forEach((id) => {
       const el = document.getElementById(id);
@@ -1262,79 +1357,21 @@
       }
     });
 
-    if (uploadInput && previewBox && previewImg) {
-      uploadInput.addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        uploadedRefName = file.name;
-        uploadedRefUrl = "";
-        if (fileNameLabel) fileNameLabel.textContent = file.name;
-        if (previewName) previewName.textContent = file.name;
-        if (statusNote) {
-          statusNote.textContent = "Uploading reference photo so it sends directly to our contact number...";
-          statusNote.className = "sig-ref-status";
-        }
-
-        const reader = new FileReader();
-        reader.onload = () => {
-          previewImg.src = String(reader.result || "");
-          previewBox.hidden = false;
-        };
-        reader.readAsDataURL(file);
-        updateBuilderLinks();
-
-        if (window.EZHA_STORAGE && typeof window.EZHA_STORAGE.uploadCustomerRefImage === "function") {
-          activeUploadPromise = window.EZHA_STORAGE.uploadCustomerRefImage(file)
-            .then((publicUrl) => {
-              uploadedRefUrl = publicUrl;
-              if (statusNote) {
-                statusNote.textContent = "✓ Ready — your uploaded picture link is included in WhatsApp & Email!";
-              }
-              updateBuilderLinks();
-            })
-            .catch(() => {
-              if (statusNote) {
-                statusNote.textContent = "Preview saved — please attach the selected image when WhatsApp or Email opens.";
-              }
-            })
-            .finally(() => {
-              activeUploadPromise = null;
-            });
-        }
-      });
-    }
-
-    // Ensure WhatsApp/Email click waits briefly if cloud upload is still finishing
     btnWa.addEventListener("click", (e) => {
-      if (activeUploadPromise) {
-        e.preventDefault();
-        activeUploadPromise.then(() => {
-          window.open(btnWa.href, "_blank", "noopener,noreferrer");
-        });
-      }
+      e.preventDefault();
+      uploader.waitIfUploading().then(() => {
+        updateBuilderLinks();
+        window.open(btnWa.href, "_blank", "noopener,noreferrer");
+      });
     });
 
     btnEmail.addEventListener("click", (e) => {
-      if (activeUploadPromise) {
-        e.preventDefault();
-        activeUploadPromise.then(() => {
-          window.location.href = btnEmail.href;
-        });
-      }
-    });
-
-    if (clearBtn && uploadInput && previewBox) {
-      clearBtn.addEventListener("click", () => {
-        uploadedRefName = "";
-        uploadedRefUrl = "";
-        activeUploadPromise = null;
-        uploadInput.value = "";
-        previewImg.src = "";
-        previewBox.hidden = true;
-        if (fileNameLabel) fileNameLabel.textContent = "Share a blouse, saree, or Aari inspiration photo";
+      e.preventDefault();
+      uploader.waitIfUploading().then(() => {
         updateBuilderLinks();
+        window.location.href = btnEmail.href;
       });
-    }
+    });
 
     updateBuilderLinks();
   }

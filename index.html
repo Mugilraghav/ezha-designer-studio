@@ -82,7 +82,7 @@
     rel="stylesheet"
   />
   <link rel="preload" as="image" href="assets/images/hero-bridal.jpg" fetchpriority="high" />
-  <link rel="stylesheet" href="css/styles.css?v=20261212c" />
+  <link rel="stylesheet" href="css/styles.css?v=20261212d" />
 </head>
 <body data-page="home">
   <a class="skip-link" href="#main-content" data-i18n="a11y.skipToContent">Skip to main content</a>
@@ -242,22 +242,6 @@
             <select id="filter-category" class="filter-select" aria-label="Filter by collection category">
               <option value="all">❖ All Pieces (8 pieces)</option>
             </select>
-          </div>
-          <div class="filter-group">
-            <label for="filter-occasion" data-i18n="filters.occasion">Occasion</label>
-            <select id="filter-occasion" class="filter-select">
-              <option value="all" data-i18n="filters.allOccasions">All Occasions</option>
-            </select>
-          </div>
-          <div class="filter-group">
-            <label for="filter-fabric" data-i18n="filters.fabric">Fabric</label>
-            <select id="filter-fabric" class="filter-select">
-              <option value="all" data-i18n="filters.allFabrics">All Fabrics</option>
-            </select>
-          </div>
-          <div class="filter-group filter-group--colors">
-            <span class="filter-label" data-i18n="filters.color">Color</span>
-            <div class="color-swatches" id="color-swatches" role="group" aria-label="Filter by color"></div>
           </div>
           <div class="filter-summary">
             <span id="results-count" class="results-count">8 pieces</span>
@@ -502,6 +486,25 @@
                 rows="3"
                 placeholder="Share preferred colours, Aari work preference, blouse sleeve style, or custom notes..."
               ></textarea>
+            </div>
+
+            <div class="form-field sig-ref-field">
+              <label for="inq-ref-upload" data-i18n="form.uploadLabel">Upload Reference Design (Ask Price / Custom Quote)</label>
+              <div class="sig-upload-row">
+                <label for="inq-ref-upload" class="btn btn-secondary sig-upload-btn" data-i18n="form.uploadBtn">
+                  📷 Upload Design Picture
+                </label>
+                <input type="file" id="inq-ref-upload" accept="image/*" hidden />
+                <span id="inq-ref-filename" class="sig-ref-filename" data-i18n="form.uploadPlaceholder">Share your favourite design photo to ask price &amp; options</span>
+              </div>
+              <div id="inq-ref-preview-box" class="sig-ref-preview-box" hidden>
+                <img id="inq-ref-preview-img" src="" alt="Uploaded enquiry design reference preview" />
+                <div class="sig-ref-preview-meta">
+                  <strong id="inq-ref-preview-name">Design picture selected</strong>
+                  <span id="inq-ref-status-note">Preparing photo link so it sends directly with your WhatsApp or Email message...</span>
+                </div>
+                <button type="button" id="inq-ref-clear-btn" class="sig-ref-clear-btn" aria-label="Remove uploaded picture">&times;</button>
+              </div>
             </div>
 
             <div class="form-feedback" id="form-feedback" role="status" aria-live="polite" hidden></div>
@@ -757,6 +760,25 @@
             ></textarea>
           </div>
 
+          <div class="form-field sig-ref-field">
+            <label for="cb-inq-ref-upload" data-i18n="form.uploadLabel">Upload Reference Design (Ask Price / Custom Quote)</label>
+            <div class="sig-upload-row">
+              <label for="cb-inq-ref-upload" class="btn btn-secondary sig-upload-btn" data-i18n="form.uploadBtn">
+                📷 Upload Design Picture
+              </label>
+              <input type="file" id="cb-inq-ref-upload" accept="image/*" hidden />
+              <span id="cb-inq-ref-filename" class="sig-ref-filename" data-i18n="form.uploadPlaceholder">Share your favourite design photo to ask price &amp; options</span>
+            </div>
+            <div id="cb-inq-ref-preview-box" class="sig-ref-preview-box" hidden>
+              <img id="cb-inq-ref-preview-img" src="" alt="Uploaded callback enquiry design preview" />
+              <div class="sig-ref-preview-meta">
+                <strong id="cb-inq-ref-preview-name">Design picture selected</strong>
+                <span id="cb-inq-ref-status-note">Preparing photo link so it sends directly with your WhatsApp or Email message...</span>
+              </div>
+              <button type="button" id="cb-inq-ref-clear-btn" class="sig-ref-clear-btn" aria-label="Remove uploaded picture">&times;</button>
+            </div>
+          </div>
+
           <div class="form-feedback" id="cb-form-feedback" role="status" aria-live="polite" hidden></div>
 
           <div class="form-actions">
@@ -792,9 +814,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/storage.js?v=20261212c"></script>
-  <script src="js/i18n.js?v=20261212c"></script>
-  <script src="js/data.js?v=20261212c"></script>
-  <script src="js/app.js?v=20261212c"></script>
+  <script src="js/storage.js?v=20261212d"></script>
+  <script src="js/i18n.js?v=20261212d"></script>
+  <script src="js/data.js?v=20261212d"></script>
+  <script src="js/app.js?v=20261212d"></script>
 </body>
 </html>

@@ -106,10 +106,10 @@ window.EZHA_I18N = {
 
     "cat.all": "All Pieces",
     "cat.bridal": "Bridal",
-    "cat.festive": "Festive",
+    "cat.festive": "Festival",
     "cat.silkSarees": "Silk Sarees",
     "cat.lehengas": "Lehengas",
-    "cat.kidsWear": "Kids' Wear",
+    "cat.kidsWear": "Kids Wear",
     "cat.casual": "Casual",
     "cat.customDesigns": "Custom Designs",
 
@@ -196,6 +196,9 @@ window.EZHA_I18N = {
     "form.occasion": "Occasion",
     "form.date": "Needed-by Date",
     "form.message": "Message (Saree colour, blouse style, or notes)",
+    "form.uploadLabel": "Upload Reference Design (Ask Price / Custom Quote)",
+    "form.uploadBtn": "📷 Upload Design Picture",
+    "form.uploadPlaceholder": "Share your favourite design photo to ask price & options",
     "form.submitEmail": "Send via Email",
     "form.submitWa": "Send via WhatsApp",
 
@@ -421,6 +424,9 @@ window.EZHA_I18N = {
     "form.occasion": "நிகழ்ச்சி",
     "form.date": "தேவைப்படும் தேதி",
     "form.message": "குறிப்பு (புடவை நிறம், பிளவுஸ் வடிவம்)",
+    "form.uploadLabel": "வடிவமைப்பு புகைப்படம் (விலை & விவரம் கேட்க)",
+    "form.uploadBtn": "📷 புகைப்படம் பதிவேற்றவும்",
+    "form.uploadPlaceholder": "உங்களுக்குப் பிடித்த ஆடை புகைப்படத்தைப் பகிருங்கள்",
     "form.submitEmail": "மின்னஞ்சலில் அனுப்புக",
     "form.submitWa": "வாட்ஸ்அப்பில் அனுப்புக",
 
