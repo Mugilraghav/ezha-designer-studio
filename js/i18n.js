@@ -39,7 +39,7 @@ window.EZHA_I18N = {
     "gateway.sigDesc": "Pick a plain saree, add custom Aari embroidery, and complete the look with your own tailored blouse.",
     "gateway.sigBtn": "Open Signature Concept Page →",
 
-    "royal.kicker": "Exclusive Collection • Karur",
+    "royal.kicker": "Exclusive Collection • Tamilnadu",
     "royal.title": "Royal Luxury – Exclusive Designer Blouse Collection",
     "royal.tagline": "Where Real Gold Meets Timeless Craftsmanship.",
     "royal.lead":
@@ -265,7 +265,7 @@ window.EZHA_I18N = {
     "gateway.sigDesc": "பிளைன் புடவையைத் தேர்ந்தெடுத்து, ஆரி வேலைப்பாடும் பிரத்யேக பிளவுஸும் இணைத்து வடிவமையுங்கள்.",
     "gateway.sigBtn": "வடிவமைப்புப் பக்கம் →",
 
-    "royal.kicker": "சிறப்புத் தொகுப்பு • கரூர்",
+    "royal.kicker": "சிறப்புத் தொகுப்பு • தமிழ்நாடு",
     "royal.title": "ராயல் லக்ஸரி – பிரத்யேக டிசைனர் பிளவுஸ் தொகுப்பு",
     "royal.tagline": "அசல் தங்கமும் காலத்தால் அழியாத கைவண்ணமும் இணையும் இடம்.",
     "royal.lead":

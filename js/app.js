@@ -1077,25 +1077,67 @@
     const btnEmail = document.getElementById("sig-builder-email");
     if (!btnWa || !btnEmail) return;
 
+    const uploadInput = document.getElementById("sig-ref-upload");
+    const fileNameLabel = document.getElementById("sig-ref-filename");
+    const previewBox = document.getElementById("sig-ref-preview-box");
+    const previewImg = document.getElementById("sig-ref-preview-img");
+    const previewName = document.getElementById("sig-ref-preview-name");
+    const clearBtn = document.getElementById("sig-ref-clear-btn");
+    let uploadedRefName = "";
+
     function getComboSummary() {
       const saree = document.getElementById("sig-saree-select").value;
       const aari = document.getElementById("sig-aari-select").value;
       const blouse = document.getElementById("sig-blouse-select").value;
       const notes = document.getElementById("sig-notes").value.trim();
-      return { saree, aari, blouse, notes };
+      return { saree, aari, blouse, notes, refFile: uploadedRefName };
     }
 
     function updateBuilderLinks() {
       const c = getComboSummary();
-      const text = `Vanakkam Ezha Designer Studio Karur!\nI want to design a Signature Bridal Set:\n1. Plain Saree: ${c.saree}\n2. Aari Embroidery: ${c.aari}\n3. Custom Blouse: ${c.blouse}${c.notes ? `\nNotes: ${c.notes}` : ""}`;
+      const refLine = c.refFile ? `\nReference Picture: ${c.refFile} (I will attach this photo here)` : "";
+      const text = `Vanakkam Ezha Designer Studio Karur!\nI want to design a Signature Bridal Set:\n1. Plain Saree: ${c.saree}\n2. Aari Embroidery: ${c.aari}\n3. Custom Blouse: ${c.blouse}${c.notes ? `\nNotes: ${c.notes}` : ""}${refLine}`;
       btnWa.href = buildWhatsappUrl(text);
       btnEmail.href = buildMailtoUrl("Signature Bridal Set Enquiry (Plain Saree + Aari + Blouse)", text);
     }
 
     ["sig-saree-select", "sig-aari-select", "sig-blouse-select", "sig-notes"].forEach((id) => {
       const el = document.getElementById(id);
-      if (el) el.addEventListener("input", updateBuilderLinks);
+      if (el) {
+        el.addEventListener("input", updateBuilderLinks);
+        el.addEventListener("change", updateBuilderLinks);
+      }
     });
+
+    if (uploadInput && previewBox && previewImg) {
+      uploadInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        uploadedRefName = file.name;
+        if (fileNameLabel) fileNameLabel.textContent = file.name;
+        if (previewName) previewName.textContent = file.name;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          previewImg.src = String(reader.result || "");
+          previewBox.hidden = false;
+        };
+        reader.readAsDataURL(file);
+        updateBuilderLinks();
+      });
+    }
+
+    if (clearBtn && uploadInput && previewBox) {
+      clearBtn.addEventListener("click", () => {
+        uploadedRefName = "";
+        uploadInput.value = "";
+        previewImg.src = "";
+        previewBox.hidden = true;
+        if (fileNameLabel) fileNameLabel.textContent = "Share a blouse, saree, or Aari inspiration photo";
+        updateBuilderLinks();
+      });
+    }
+
     updateBuilderLinks();
   }
 
