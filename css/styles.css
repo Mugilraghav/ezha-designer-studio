@@ -5128,3 +5128,113 @@ textarea {
   margin-top: 0.65rem;
   margin-bottom: 0;
 }
+
+/* Owner Multi-Select Checkbox Dropdowns */
+.owner-filter-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--color-maroon);
+  margin-bottom: 0.35rem;
+}
+
+.owner-ms {
+  position: relative;
+  width: 100%;
+}
+
+.owner-ms__trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.owner-ms__summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.owner-ms__caret {
+  font-size: 0.85rem;
+  color: var(--color-maroon);
+  flex-shrink: 0;
+}
+
+.owner-ms__menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 100%;
+  min-width: 220px;
+  max-height: 270px;
+  overflow-y: auto;
+  z-index: 45;
+  background: var(--color-paper);
+  border: 1.5px solid var(--color-gold);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  padding: 0.35rem;
+}
+
+.owner-ms__menu[hidden] {
+  display: none;
+}
+
+.owner-ms__option {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--color-text);
+  transition: background var(--transition);
+}
+
+.owner-ms__option:hover {
+  background: var(--color-ivory);
+}
+
+.owner-ms__option--meta {
+  font-weight: 700;
+  color: var(--color-maroon);
+}
+
+.owner-ms__option--meta:nth-child(2) {
+  border-bottom: 1px dashed var(--color-gold-line);
+  margin-bottom: 0.25rem;
+  padding-bottom: 0.55rem;
+  border-radius: 0;
+}
+
+.owner-ms__option input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-maroon);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.owner-ms__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.owner-ms__count {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  background: var(--color-ivory);
+  border: 1px solid var(--color-gold-line);
+  border-radius: var(--radius-pill);
+  padding: 0.08rem 0.44rem;
+}

@@ -8,8 +8,8 @@
   const state = {
     angleImages: [],
     pairingImages: [],
-    ownerTargetFilter: "all",
-    ownerCategoryFilter: "all"
+    ownerTargetSelection: new Set(["collections", "royal"]),
+    ownerCategorySelection: null
   };
 
   function guessHexFromColorName(name) {
@@ -283,67 +283,204 @@
     return dict[cat.key] || cat.id;
   }
 
-  function renderOwnerTargetFilter(allCards) {
-    const select = document.getElementById("owner-filter-target");
-    if (!select) return;
-    const total = allCards.length;
-    const mainCount = allCards.filter((c) => c.target !== "royal").length;
-    const royalCount = allCards.filter((c) => c.target === "royal").length;
-    select.innerHTML = `
-      <option value="all">All Pages — Signature + Royal (${total})</option>
-      <option value="collections">Signature Collections (${mainCount})</option>
-      <option value="royal">Royal Luxury Collection (${royalCount})</option>
-    `;
-    select.value = ["all", "collections", "royal"].includes(state.ownerTargetFilter)
-      ? state.ownerTargetFilter
-      : "all";
+  function getOwnerCategoryOptions(allCards, targetCards) {
+    const baseCats = (window.EZHA_CATEGORIES || []).filter((c) => c.id !== "all");
+    const knownIds = new Set(baseCats.map((c) => c.id));
+    allCards.forEach(({ item }) => {
+      if (item.category && !knownIds.has(item.category)) {
+        knownIds.add(item.category);
+        baseCats.push({ id: item.category, icon: "❖", key: "" });
+      }
+    });
+    return baseCats.map((cat) => ({
+      value: cat.id,
+      shortLabel: getCategoryDisplayName(cat),
+      label: `${cat.icon}  ${getCategoryDisplayName(cat)}`,
+      count: targetCards.filter(({ item }) => item.category === cat.id).length
+    }));
   }
 
-  function renderOwnerCategoryFilter(targetCards) {
-    const select = document.getElementById("owner-filter-category");
-    if (!select) return;
+  function renderCheckboxDropdown({
+    btnId,
+    menuId,
+    options,
+    selectedSet,
+    allLabel,
+    allSummaryLabel,
+    totalCount,
+    noneLabel = "None",
+    pluralLabel = "selected",
+    onChange
+  }) {
+    const btn = document.getElementById(btnId);
+    const menu = document.getElementById(menuId);
+    if (!btn || !menu) return;
 
-    const categories = window.EZHA_CATEGORIES || [];
-    select.innerHTML = "";
-    categories.forEach((cat) => {
-      const count =
-        cat.id === "all"
-          ? targetCards.length
-          : targetCards.filter(({ item }) => item.category === cat.id).length;
-      const opt = document.createElement("option");
-      opt.value = cat.id;
-      opt.textContent = `${cat.icon}  ${getCategoryDisplayName(cat)} (${count} ${count === 1 ? "piece" : "pieces"})`;
-      select.appendChild(opt);
+    const allValues = options.map((o) => o.value);
+    const allSelected = allValues.length > 0 && allValues.every((v) => selectedSet.has(v));
+    const noneSelected = selectedSet.size === 0;
+
+    const summaryEl = btn.querySelector(".owner-ms__summary");
+    if (summaryEl) {
+      if (noneSelected) {
+        summaryEl.textContent = noneLabel;
+      } else if (allSelected) {
+        summaryEl.textContent = allSummaryLabel;
+      } else {
+        const picked = options.filter((o) => selectedSet.has(o.value));
+        if (picked.length === 1) {
+          summaryEl.textContent = picked[0].label;
+        } else {
+          const names = picked.slice(0, 2).map((o) => o.shortLabel || o.label).join(", ");
+          summaryEl.textContent =
+            picked.length > 2 ? `${picked.length} ${pluralLabel}` : `${picked.length}: ${names}`;
+        }
+      }
+    }
+
+    menu.innerHTML = "";
+
+    function appendCheckboxRow({ label, count, checked, isMeta, onToggle }) {
+      const rowLabel = document.createElement("label");
+      rowLabel.className = `owner-ms__option${isMeta ? " owner-ms__option--meta" : ""}`;
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = Boolean(checked);
+      cb.addEventListener("change", () => {
+        onToggle(cb.checked);
+      });
+      const textSpan = document.createElement("span");
+      textSpan.className = "owner-ms__text";
+      textSpan.textContent = label;
+      rowLabel.appendChild(cb);
+      rowLabel.appendChild(textSpan);
+      if (typeof count === "number") {
+        const countSpan = document.createElement("span");
+        countSpan.className = "owner-ms__count";
+        countSpan.textContent = String(count);
+        rowLabel.appendChild(countSpan);
+      }
+      menu.appendChild(rowLabel);
+    }
+
+    appendCheckboxRow({
+      label: allLabel,
+      count: totalCount,
+      checked: allSelected,
+      isMeta: true,
+      onToggle(nowChecked) {
+        if (nowChecked) {
+          onChange(new Set(allValues));
+        } else {
+          onChange(new Set());
+        }
+      }
     });
-    select.value = categories.some((c) => c.id === state.ownerCategoryFilter)
-      ? state.ownerCategoryFilter
-      : "all";
+
+    appendCheckboxRow({
+      label: noneLabel,
+      count: 0,
+      checked: noneSelected,
+      isMeta: true,
+      onToggle(nowChecked) {
+        if (nowChecked) {
+          onChange(new Set());
+        } else {
+          onChange(new Set(allValues));
+        }
+      }
+    });
+
+    options.forEach((opt) => {
+      appendCheckboxRow({
+        label: opt.label,
+        count: opt.count,
+        checked: selectedSet.has(opt.value),
+        isMeta: false,
+        onToggle(nowChecked) {
+          const next = new Set(selectedSet);
+          if (nowChecked) next.add(opt.value);
+          else next.delete(opt.value);
+          onChange(next);
+        }
+      });
+    });
   }
 
   function getFilteredEditableCards() {
     const allCards = getAllEditableWebsiteCards();
     const targetFiltered =
-      state.ownerTargetFilter === "all"
-        ? allCards
+      state.ownerTargetSelection.size === 0
+        ? []
         : allCards.filter(({ target }) =>
-            state.ownerTargetFilter === "royal" ? target === "royal" : target !== "royal"
+            state.ownerTargetSelection.has(target === "royal" ? "royal" : "collections")
           );
 
-    const cards =
-      state.ownerCategoryFilter === "all"
-        ? targetFiltered
-        : targetFiltered.filter(({ item }) => item.category === state.ownerCategoryFilter);
+    const catOptions = getOwnerCategoryOptions(allCards, targetFiltered);
+    if (!state.ownerCategorySelection) {
+      state.ownerCategorySelection = new Set(catOptions.map((c) => c.value));
+    }
 
-    return { allCards, targetFiltered, cards };
+    const cards =
+      state.ownerCategorySelection.size === 0
+        ? []
+        : targetFiltered.filter(({ item }) => state.ownerCategorySelection.has(item.category));
+
+    return { allCards, targetFiltered, catOptions, cards };
   }
 
   function renderOwnerList() {
     const list = document.getElementById("owner-items-list");
     const countEl = document.getElementById("owner-results-count");
     const bulkScopeEl = document.getElementById("owner-bulk-scope");
-    const { allCards, targetFiltered, cards } = getFilteredEditableCards();
-    renderOwnerTargetFilter(allCards);
-    renderOwnerCategoryFilter(targetFiltered);
+    const { allCards, targetFiltered, catOptions, cards } = getFilteredEditableCards();
+
+    const targetOptions = [
+      {
+        value: "collections",
+        shortLabel: "Signature",
+        label: "Signature Collections",
+        count: allCards.filter((c) => c.target !== "royal").length
+      },
+      {
+        value: "royal",
+        shortLabel: "Royal Luxury",
+        label: "Royal Luxury Collection",
+        count: allCards.filter((c) => c.target === "royal").length
+      }
+    ];
+
+    renderCheckboxDropdown({
+      btnId: "owner-filter-target-btn",
+      menuId: "owner-filter-target-menu",
+      options: targetOptions,
+      selectedSet: state.ownerTargetSelection,
+      allLabel: "All Pages",
+      allSummaryLabel: `All Pages (${allCards.length})`,
+      totalCount: allCards.length,
+      noneLabel: "NONE",
+      pluralLabel: "pages",
+      onChange(nextSet) {
+        state.ownerTargetSelection = nextSet;
+        renderOwnerList();
+      }
+    });
+
+    renderCheckboxDropdown({
+      btnId: "owner-filter-category-btn",
+      menuId: "owner-filter-category-menu",
+      options: catOptions,
+      selectedSet: state.ownerCategorySelection,
+      allLabel: "❖ All Categories",
+      allSummaryLabel: `❖ All Pieces (${targetFiltered.length})`,
+      totalCount: targetFiltered.length,
+      noneLabel: "NONE",
+      pluralLabel: "categories",
+      onChange(nextSet) {
+        state.ownerCategorySelection = nextSet;
+        renderOwnerList();
+      }
+    });
 
     if (countEl) {
       countEl.textContent = `${cards.length} ${cards.length === 1 ? "piece" : "pieces"}`;
@@ -463,25 +600,47 @@
 
     document.getElementById("cancel-edit-btn").addEventListener("click", resetCardEditorToCreate);
 
-    const ownerTargetSelect = document.getElementById("owner-filter-target");
-    const ownerFilterSelect = document.getElementById("owner-filter-category");
+    function closeAllOwnerDropdowns(exceptWrap = null) {
+      document.querySelectorAll(".owner-ms").forEach((wrap) => {
+        if (wrap === exceptWrap) return;
+        const btn = wrap.querySelector(".owner-ms__trigger");
+        const menu = wrap.querySelector(".owner-ms__menu");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+        if (menu) menu.hidden = true;
+      });
+    }
+
+    document.querySelectorAll(".owner-ms").forEach((wrap) => {
+      const btn = wrap.querySelector(".owner-ms__trigger");
+      const menu = wrap.querySelector(".owner-ms__menu");
+      if (!btn || !menu) return;
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = menu.hidden;
+        closeAllOwnerDropdowns(wrap);
+        menu.hidden = !willOpen;
+        btn.setAttribute("aria-expanded", String(willOpen));
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".owner-ms")) {
+        closeAllOwnerDropdowns();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeAllOwnerDropdowns();
+      }
+    });
+
     const ownerResetBtn = document.getElementById("owner-reset-filter-btn");
-    if (ownerTargetSelect) {
-      ownerTargetSelect.addEventListener("change", (e) => {
-        state.ownerTargetFilter = e.target.value;
-        renderOwnerList();
-      });
-    }
-    if (ownerFilterSelect) {
-      ownerFilterSelect.addEventListener("change", (e) => {
-        state.ownerCategoryFilter = e.target.value;
-        renderOwnerList();
-      });
-    }
     if (ownerResetBtn) {
       ownerResetBtn.addEventListener("click", () => {
-        state.ownerTargetFilter = "all";
-        state.ownerCategoryFilter = "all";
+        state.ownerTargetSelection = new Set(["collections", "royal"]);
+        state.ownerCategorySelection = null;
+        closeAllOwnerDropdowns();
         renderOwnerList();
       });
     }
