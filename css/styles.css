@@ -4454,6 +4454,268 @@ textarea {
   }
 }
 
+/* ==========================================================================
+   CARD PRICE TAGS, HORIZONTAL COLOURS STRIP, 5 COLOUR DOTS & OWNER PHOTO CARDS
+   ========================================================================== */
+.card-price-tag {
+  display: inline-block;
+  align-self: flex-start;
+  margin-bottom: 0.5rem;
+  padding: 0.2rem 0.68rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-ivory);
+  border: 1px solid var(--color-gold);
+  color: var(--color-maroon);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.card-price-tag--royal {
+  background: rgba(212, 175, 90, 0.16);
+  border-color: rgba(232, 202, 130, 0.72);
+  color: #F4DFB2;
+}
+
+.detail-price-pill {
+  display: inline-block;
+  margin-bottom: 0.7rem;
+  padding: 0.28rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-ivory-deep);
+  border: 1px solid var(--color-gold);
+  color: var(--color-maroon);
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.detail-price-pill[hidden] {
+  display: none;
+}
+
+.detail-color-badge {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  background: rgba(43, 27, 23, 0.82);
+  color: #F4DFB2;
+  border: 1px solid var(--color-gold);
+  border-radius: var(--radius-pill);
+  padding: 0.24rem 0.72rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.detail-color-badge[hidden] {
+  display: none;
+}
+
+.detail-multi-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.detail-multi-tabs .detail-multi-tab {
+  flex: 1 1 auto;
+}
+
+.detail-multi-box {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.detail-gallery,
+.detail-info {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.detail-thumbs--scroll {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
+  gap: 0.55rem;
+  padding-bottom: 0.35rem;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.detail-thumbs--scroll[hidden] {
+  display: none;
+}
+
+.detail-thumbs--scroll .detail-thumb-btn {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+.detail-colors-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.detail-colors-panel[hidden] {
+  display: none;
+}
+
+.detail-color-dots {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.detail-dot-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--color-paper);
+  box-shadow: 0 0 0 1.5px rgba(43, 27, 23, 0.28);
+  cursor: pointer;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.detail-dot-btn:hover {
+  transform: scale(1.1);
+}
+
+.detail-dot-btn.is-active {
+  transform: scale(1.14);
+  box-shadow: 0 0 0 2.5px var(--color-maroon);
+}
+
+.detail-colors-scroll {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
+  gap: 0.6rem;
+  padding-bottom: 0.4rem;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.detail-color-card {
+  flex: 0 0 104px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.32rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--color-gold-line);
+  background: var(--color-ivory);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.detail-color-card.is-active {
+  border-color: var(--color-maroon);
+  background: rgba(123, 30, 43, 0.08);
+}
+
+.detail-color-card img {
+  width: 100%;
+  height: 86px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.detail-color-card__label {
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-maroon);
+  line-height: 1.2;
+}
+
+/* Owner Studio Per-Photo Colour Cards & Filter Bar */
+.owner-photo-cards {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.owner-photo-card {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem;
+  background: var(--color-ivory);
+  border: 1px solid var(--color-gold-line);
+  border-radius: var(--radius-sm);
+}
+
+.owner-photo-card img {
+  width: 56px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.owner-photo-card__fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.owner-photo-input {
+  flex: 1 1 135px;
+  min-width: 0;
+  min-height: 36px !important;
+  padding: 0.35rem 0.6rem !important;
+  font-size: 0.84rem !important;
+}
+
+.owner-color-dot-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.owner-color-dot-picker input[type="color"] {
+  width: 30px;
+  height: 30px;
+  min-height: 30px !important;
+  padding: 2px !important;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.owner-photo-remove {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--color-gold-line);
+  background: var(--color-paper);
+  color: var(--color-maroon);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.owner-filter-bar {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+}
+
 @media (max-width: 480px) {
   .collections-pagination {
     gap: 0.5rem;

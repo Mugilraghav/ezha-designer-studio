@@ -17,7 +17,7 @@
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=20261213" />
 </head>
 <body>
   <header class="site-header">
@@ -148,10 +148,8 @@
                 <select id="up-category">
                   <option value="Custom Designs">Custom Designs</option>
                   <option value="Bridal">Bridal</option>
-                  <option value="Silk Sarees">Silk Sarees</option>
-                  <option value="Festive">Festive</option>
-                  <option value="Lehengas">Lehengas</option>
-                  <option value="Kids' Wear">Kids' Wear</option>
+                  <option value="Festive">Festival</option>
+                  <option value="Kids' Wear">Kids Wear</option>
                   <option value="Casual">Casual</option>
                 </select>
               </div>
@@ -164,27 +162,14 @@
               </div>
               <div class="form-field">
                 <label for="up-color">Main Colour</label>
-                <select id="up-color">
-                  <option value="Kumkum Maroon">Kumkum Maroon</option>
-                  <option value="Antique Gold">Antique Gold</option>
-                  <option value="Peacock Teal">Peacock Teal</option>
-                  <option value="Marigold">Marigold</option>
-                  <option value="Ivory Cream">Ivory Cream</option>
-                </select>
+                <input type="text" id="up-color" placeholder="e.g. Kumkum Maroon" value="Kumkum Maroon" />
               </div>
             </div>
 
             <div class="form-row">
               <div class="form-field">
                 <label for="up-occasion">Occasion</label>
-                <select id="up-occasion">
-                  <option value="Wedding / Muhurtham">Wedding / Muhurtham</option>
-                  <option value="Reception / Sangeet">Reception / Sangeet</option>
-                  <option value="Engagement / Nichayathartham">Engagement / Nichayathartham</option>
-                  <option value="Festive (Diwali / Pongal)">Festive (Diwali / Pongal)</option>
-                  <option value="Naming / Cradle Ceremony">Naming / Cradle Ceremony</option>
-                  <option value="Intimate / Casual Celebration">Intimate / Casual Celebration</option>
-                </select>
+                <input type="text" id="up-occasion" placeholder="e.g. Wedding / Muhurtham" value="Wedding / Muhurtham" />
               </div>
               <div class="form-field">
                 <label for="up-timeline">Making Time</label>
@@ -192,9 +177,15 @@
               </div>
             </div>
 
-            <div class="form-field">
-              <label for="up-work">Work Details</label>
-              <input type="text" id="up-work" placeholder="e.g. Hand Aari + Zari + Custom Tailoring" />
+            <div class="form-row">
+              <div class="form-field">
+                <label for="up-price">Price Tag *</label>
+                <input type="text" id="up-price" placeholder="e.g. ₹6,800 Onwards" value="₹6,800 Onwards" />
+              </div>
+              <div class="form-field">
+                <label for="up-work">Work Details</label>
+                <input type="text" id="up-work" placeholder="e.g. Hand Aari + Zari + Custom Tailoring" />
+              </div>
             </div>
 
             <div class="form-field">
@@ -208,26 +199,23 @@
             </label>
 
             <div class="form-field">
-              <label>Collection / Blouse Photos (Add or Replace Angles) *</label>
+              <label>Main Collection / Blouse Photos *</label>
               <div class="upload-dropzone" id="up-angles-drop">
                 <strong>+ Tap to add or replace photos</strong>
-                <div style="font-size:0.8rem; color:var(--color-text-muted);">Remove any old photo with × and upload new angles</div>
+                <div style="font-size:0.8rem; color:var(--color-text-muted);">Set each photo's colour label below so it shows cleanly instead of "Angle 2/3"</div>
                 <input type="file" id="up-angles-input" accept="image/*" multiple hidden />
               </div>
-              <div class="upload-preview-grid" id="up-angle-previews"></div>
+              <div class="owner-photo-cards" id="up-angle-previews"></div>
             </div>
 
             <div class="form-field">
-              <label>Colour Option + Matching Saree Photos</label>
-              <div class="form-row">
-                <input type="text" id="up-pairing-color" placeholder="Colour name (e.g. Royal Blue)" />
-                <input type="text" id="up-pairing-saree" placeholder="Matching saree (e.g. Ivory Silk Saree)" />
-              </div>
-              <div class="upload-dropzone" id="up-pairing-drop" style="margin-top:0.5rem;">
-                <span>+ Add Colour / Saree Pairing Photo</span>
+              <label>Colours</label>
+              <div class="upload-dropzone" id="up-pairing-drop" style="margin-top:0.25rem;">
+                <strong>+ Add Colour Photos</strong>
+                <div style="font-size:0.8rem; color:var(--color-text-muted);">Upload pictures for different colours — give each picture its own colour name below</div>
                 <input type="file" id="up-pairing-input" accept="image/*" multiple hidden />
               </div>
-              <div class="upload-preview-grid" id="up-pairing-previews"></div>
+              <div class="owner-photo-cards" id="up-pairing-previews"></div>
             </div>
 
             <div class="form-feedback" id="upload-status" role="status" aria-live="polite" hidden></div>
@@ -240,8 +228,20 @@
             <div class="builder-box">
               <h2 style="font-family:var(--font-serif); color:var(--color-maroon); margin-top:0; margin-bottom:0.35rem;">All Website Collection Images</h2>
               <p style="font-size:0.84rem; color:var(--color-text-muted); margin-top:0;">
-                Click <strong>Edit / Replace Images</strong> on any card below to swap its photos or edit its text live.
+                Filter by collection category, edit prices, or click <strong>Edit / Replace Images</strong> to update photos live.
               </p>
+              <div class="filter-bar owner-filter-bar" aria-label="Filter owner collections">
+                <div class="filter-group filter-group--category">
+                  <label for="owner-filter-category">Collection</label>
+                  <select id="owner-filter-category" class="filter-select" aria-label="Filter collections in Owner Studio">
+                    <option value="all">❖ All Pieces</option>
+                  </select>
+                </div>
+                <div class="filter-summary">
+                  <span id="owner-results-count" class="results-count">0 pieces</span>
+                  <button type="button" class="btn-link" id="owner-reset-filter-btn">Reset filter</button>
+                </div>
+              </div>
               <div class="owner-items-list" id="owner-items-list"></div>
             </div>
           </div>
@@ -251,8 +251,9 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/upload.js"></script>
+  <script src="js/storage.js?v=20261213"></script>
+  <script src="js/i18n.js?v=20261213"></script>
+  <script src="js/data.js?v=20261213"></script>
+  <script src="js/upload.js?v=20261213"></script>
 </body>
 </html>

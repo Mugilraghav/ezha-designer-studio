@@ -7,8 +7,23 @@
 
   const state = {
     angleImages: [],
-    pairingImages: []
+    pairingImages: [],
+    ownerCategoryFilter: "all"
   };
+
+  function guessHexFromColorName(name) {
+    const n = String(name || "").toLowerCase();
+    if (n.includes("royal blue") || n.includes("navy") || n.includes("blue")) return "#1B3F8B";
+    if (n.includes("emerald") || n.includes("green")) return "#0E5E42";
+    if (n.includes("purple") || n.includes("violet") || n.includes("lavender")) return "#531B6B";
+    if (n.includes("mustard") || n.includes("gold") || n.includes("yellow") || n.includes("marigold")) return "#B87D14";
+    if (n.includes("teal") || n.includes("peacock")) return "#0F6B6B";
+    if (n.includes("pink") || n.includes("magenta") || n.includes("rose")) return "#B02A5C";
+    if (n.includes("orange") || n.includes("coral")) return "#D95D24";
+    if (n.includes("ivory") || n.includes("cream") || n.includes("white")) return "#D8CBB2";
+    if (n.includes("black") || n.includes("charcoal")) return "#2B1B17";
+    return "#7B1E2B";
+  }
 
   function locText(val) {
     if (!val) return "";
@@ -113,12 +128,24 @@
     grid.innerHTML = "";
     state.angleImages.forEach((imgObj, idx) => {
       const box = document.createElement("div");
-      box.className = "upload-thumb";
+      box.className = "owner-photo-card";
       box.innerHTML = `
         <img src="${imgObj.src}" alt="${imgObj.label || "Photo"}" />
-        <button type="button" aria-label="Remove image">&times;</button>
+        <div class="owner-photo-card__fields">
+          <input
+            type="text"
+            class="owner-photo-input"
+            value="${imgObj.label || ""}"
+            placeholder="Colour name (e.g. Bridal Maroon)"
+            aria-label="Colour name for photo ${idx + 1}"
+          />
+        </div>
+        <button type="button" class="owner-photo-remove" aria-label="Remove image">&times;</button>
       `;
-      box.querySelector("button").addEventListener("click", () => {
+      box.querySelector(".owner-photo-input").addEventListener("input", (e) => {
+        state.angleImages[idx].label = e.target.value;
+      });
+      box.querySelector(".owner-photo-remove").addEventListener("click", () => {
         state.angleImages.splice(idx, 1);
         renderAnglePreviews();
       });
@@ -130,13 +157,38 @@
     const grid = document.getElementById("up-pairing-previews");
     grid.innerHTML = "";
     state.pairingImages.forEach((pair, idx) => {
+      const currentHex = pair.hex || guessHexFromColorName(pair.colorName);
       const box = document.createElement("div");
-      box.className = "upload-thumb";
+      box.className = "owner-photo-card";
       box.innerHTML = `
-        <img src="${pair.src}" alt="${pair.colorName}" />
-        <button type="button" aria-label="Remove colour pairing">&times;</button>
+        <img src="${pair.src}" alt="${pair.colorName || "Colour option"}" />
+        <div class="owner-photo-card__fields">
+          <input
+            type="text"
+            class="owner-photo-input"
+            value="${pair.colorName || ""}"
+            placeholder="Colour name (e.g. Royal Blue)"
+            aria-label="Colour name for uploaded colour photo ${idx + 1}"
+          />
+          <label class="owner-color-dot-picker" title="Dot colour">
+            <input type="color" value="${currentHex}" aria-label="Swatch dot colour" />
+            <span>Dot</span>
+          </label>
+        </div>
+        <button type="button" class="owner-photo-remove" aria-label="Remove colour photo">&times;</button>
       `;
-      box.querySelector("button").addEventListener("click", () => {
+      const nameInput = box.querySelector(".owner-photo-input");
+      const hexInput = box.querySelector('input[type="color"]');
+      nameInput.addEventListener("input", (e) => {
+        state.pairingImages[idx].colorName = e.target.value;
+        const autoHex = guessHexFromColorName(e.target.value);
+        state.pairingImages[idx].hex = autoHex;
+        hexInput.value = autoHex;
+      });
+      hexInput.addEventListener("input", (e) => {
+        state.pairingImages[idx].hex = e.target.value;
+      });
+      box.querySelector(".owner-photo-remove").addEventListener("click", () => {
         state.pairingImages.splice(idx, 1);
         renderPairingPreviews();
       });
@@ -166,16 +218,28 @@
 
     document.getElementById("up-name").value = locText(item.name);
     document.getElementById("up-target").value = targetSection;
-    document.getElementById("up-category").value = item.category || "Custom Designs";
+    const catSelect = document.getElementById("up-category");
+    const itemCat = item.category || "Custom Designs";
+    if (!Array.from(catSelect.options).some((o) => o.value === itemCat)) {
+      const opt = document.createElement("option");
+      opt.value = itemCat;
+      opt.textContent = itemCat;
+      catSelect.appendChild(opt);
+    }
+    catSelect.value = itemCat;
     document.getElementById("up-fabric").value = item.fabric || "";
     document.getElementById("up-color").value = item.color || "Kumkum Maroon";
     document.getElementById("up-occasion").value = item.occasion || "Wedding / Muhurtham";
     document.getElementById("up-timeline").value = locText(item.timeline) || "3 Weeks";
+    document.getElementById("up-price").value = locText(item.price) || "";
     document.getElementById("up-work").value = locText(item.workType);
     document.getElementById("up-desc").value = locText(item.shortDesc);
     document.getElementById("up-real-gold").checked = Boolean(item.usesRealGoldCoins);
 
-    state.angleImages = (item.images || []).map((img) => ({ ...img }));
+    state.angleImages = (item.images || []).map((img) => ({
+      ...img,
+      label: img.label && !/^angle\s*\d+$/i.test(img.label) ? img.label : (item.color || "Featured Shade")
+    }));
     state.pairingImages = (item.colorPairings || []).map((p) => ({ ...p }));
     renderAnglePreviews();
     renderPairingPreviews();
@@ -211,9 +275,47 @@
     return [...customRoyal, ...customMain, ...builtinRoyal, ...builtinMain];
   }
 
+  function getCategoryDisplayName(cat) {
+    const dict = (window.EZHA_I18N && window.EZHA_I18N.en) || {};
+    return dict[cat.key] || cat.id;
+  }
+
+  function renderOwnerCategoryFilter(allCards) {
+    const select = document.getElementById("owner-filter-category");
+    if (!select) return;
+
+    const categories = window.EZHA_CATEGORIES || [];
+    select.innerHTML = "";
+    categories.forEach((cat) => {
+      const count =
+        cat.id === "all"
+          ? allCards.length
+          : allCards.filter(({ item }) => item.category === cat.id).length;
+      const opt = document.createElement("option");
+      opt.value = cat.id;
+      opt.textContent = `${cat.icon}  ${getCategoryDisplayName(cat)} (${count} ${count === 1 ? "piece" : "pieces"})`;
+      select.appendChild(opt);
+    });
+    select.value = categories.some((c) => c.id === state.ownerCategoryFilter)
+      ? state.ownerCategoryFilter
+      : "all";
+  }
+
   function renderOwnerList() {
     const list = document.getElementById("owner-items-list");
-    const cards = getAllEditableWebsiteCards();
+    const countEl = document.getElementById("owner-results-count");
+    const allCards = getAllEditableWebsiteCards();
+    renderOwnerCategoryFilter(allCards);
+
+    const cards =
+      state.ownerCategoryFilter === "all"
+        ? allCards
+        : allCards.filter(({ item }) => item.category === state.ownerCategoryFilter);
+
+    if (countEl) {
+      countEl.textContent = `${cards.length} ${cards.length === 1 ? "piece" : "pieces"}`;
+    }
+
     list.innerHTML = "";
 
     cards.forEach(({ item, target, isBuiltin, isModified }) => {
@@ -221,12 +323,13 @@
       row.className = "owner-item-row";
       const pageLabel = target === "royal" ? "Royal Luxury" : "Signature Collections";
       const statusTag = !isBuiltin ? "Owner Added (Live)" : isModified ? "Edited Live" : "Default";
+      const priceText = locText(item.price) ? ` • ${locText(item.price)}` : "";
       row.innerHTML = `
         <img src="${item.images[0].src}" alt="${locText(item.name)}" />
         <div>
           <strong style="color:var(--color-maroon); font-family:var(--font-serif); font-size:1.1rem;">${locText(item.name)}</strong>
           <div style="font-size:0.78rem; color:var(--color-text-muted);">
-            ${pageLabel} • ${item.category} • ${item.images.length} photo(s) • <strong>${statusTag}</strong>
+            ${pageLabel} • ${item.category}${priceText} • ${item.images.length} photo(s) • <strong>${statusTag}</strong>
           </div>
         </div>
         <div style="display:flex; flex-direction:column; gap:0.35rem;">
@@ -315,15 +418,31 @@
 
     document.getElementById("cancel-edit-btn").addEventListener("click", resetCardEditorToCreate);
 
+    const ownerFilterSelect = document.getElementById("owner-filter-category");
+    const ownerResetBtn = document.getElementById("owner-reset-filter-btn");
+    if (ownerFilterSelect) {
+      ownerFilterSelect.addEventListener("change", (e) => {
+        state.ownerCategoryFilter = e.target.value;
+        renderOwnerList();
+      });
+    }
+    if (ownerResetBtn) {
+      ownerResetBtn.addEventListener("click", () => {
+        state.ownerCategoryFilter = "all";
+        renderOwnerList();
+      });
+    }
+
     const angleInput = document.getElementById("up-angles-input");
     document.getElementById("up-angles-drop").addEventListener("click", () => angleInput.click());
     angleInput.addEventListener("change", async (e) => {
       const files = Array.from(e.target.files || []);
+      const defaultColor = document.getElementById("up-color").value.trim() || "Custom Shade";
       for (const f of files) {
         const dataUrl = await compressImageFile(f);
         state.angleImages.push({
           src: dataUrl,
-          label: `Angle ${state.angleImages.length + 1}`,
+          label: defaultColor,
           alt: f.name
         });
       }
@@ -335,14 +454,13 @@
     document.getElementById("up-pairing-drop").addEventListener("click", () => pairInput.click());
     pairInput.addEventListener("change", async (e) => {
       const files = Array.from(e.target.files || []);
-      const colorLabel = document.getElementById("up-pairing-color").value.trim() || "Custom Shade";
-      const sareeNote = document.getElementById("up-pairing-saree").value.trim() || "Matching Kanchipuram Saree";
       for (const f of files) {
         const dataUrl = await compressImageFile(f);
+        const suggestedName = f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim() || "Custom Colour";
         state.pairingImages.push({
-          colorName: colorLabel,
-          hex: "#7B1E2B",
-          sareeMatch: sareeNote,
+          colorName: suggestedName,
+          hex: guessHexFromColorName(suggestedName),
+          sareeMatch: "",
           src: dataUrl,
           sareeImg: dataUrl
         });
@@ -380,25 +498,35 @@
         const targetId = editingId || `ezh-own-${Date.now()}`;
 
         // Upload any newly added local photos to Supabase Storage CDN
+        const mainColorFallback = document.getElementById("up-color").value.trim() || "Custom Shade";
         const uploadedAngles = [];
         for (let i = 0; i < state.angleImages.length; i++) {
           const imgObj = state.angleImages[i];
-          const url = await window.EZHA_STORAGE.uploadImageToCloud(imgObj.src, `${targetId}-angle-${i + 1}`);
-          uploadedAngles.push({ ...imgObj, src: url });
+          const url = await window.EZHA_STORAGE.uploadImageToCloud(imgObj.src, `${targetId}-img-${i + 1}`);
+          const cleanLabel = (imgObj.label || "").trim() || mainColorFallback;
+          uploadedAngles.push({ ...imgObj, label: cleanLabel, src: url });
         }
 
         const uploadedPairings = [];
         for (let i = 0; i < state.pairingImages.length; i++) {
           const pair = state.pairingImages[i];
-          const url = await window.EZHA_STORAGE.uploadImageToCloud(pair.src, `${targetId}-pair-${i + 1}`);
-          uploadedPairings.push({ ...pair, src: url, sareeImg: pair.sareeImg && !pair.sareeImg.startsWith("data:") ? pair.sareeImg : url });
+          const url = await window.EZHA_STORAGE.uploadImageToCloud(pair.src, `${targetId}-color-${i + 1}`);
+          const colorName = (pair.colorName || "").trim() || `Colour ${i + 1}`;
+          uploadedPairings.push({
+            ...pair,
+            colorName,
+            hex: pair.hex || guessHexFromColorName(colorName),
+            src: url,
+            sareeImg: pair.sareeImg && !pair.sareeImg.startsWith("data:") ? pair.sareeImg : url
+          });
         }
 
         const target = document.getElementById("up-target").value;
         const category = document.getElementById("up-category").value;
         const fabric = document.getElementById("up-fabric").value.trim() || "Kanchipuram Silk";
-        const occasion = document.getElementById("up-occasion").value;
-        const color = document.getElementById("up-color").value;
+        const occasion = document.getElementById("up-occasion").value.trim() || "Wedding / Muhurtham";
+        const color = mainColorFallback;
+        const price = document.getElementById("up-price").value.trim() || "On Request";
         const work = document.getElementById("up-work").value.trim() || "Custom Aari & Tailoring";
         const desc = document.getElementById("up-desc").value.trim() || "Handcrafted to order at Ezha Designer Studio, Karur.";
         const timeline = document.getElementById("up-timeline").value.trim() || "3 Weeks";
@@ -409,6 +537,7 @@
           code: isBuiltin ? undefined : `EZH-NEW-${String(Math.floor(100 + Math.random() * 900))}`,
           target,
           category,
+          price,
           name: { en: name, ta: name },
           fabric,
           occasion,

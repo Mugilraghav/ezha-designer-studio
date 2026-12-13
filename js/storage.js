@@ -75,6 +75,7 @@ window.EZHA_STORAGE = (function () {
           ...item,
           ...ov,
           name: ov.name || item.name,
+          price: ov.price !== undefined && ov.price !== "" ? ov.price : item.price,
           shortDesc: ov.shortDesc || item.shortDesc,
           workType: ov.workType || item.workType,
           timeline: ov.timeline || item.timeline,

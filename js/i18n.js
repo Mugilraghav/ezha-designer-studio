@@ -211,7 +211,8 @@ window.EZHA_I18N = {
 
     "detail.zoomHint": "🔍 Tap or hover to zoom",
     "detail.tabAngles": "Blouse Angles",
-    "detail.tabColors": "Colours & Matching Sarees",
+    "detail.tabColors": "Colours",
+    "detail.price": "Price",
     "detail.fabric": "Fabric",
     "detail.work": "Work Type",
     "detail.goldSpec": "Gold Note",
@@ -440,7 +441,8 @@ window.EZHA_I18N = {
 
     "detail.zoomHint": "🔍 பெரிதாக்கிப் பார்க்க தட்டவும்",
     "detail.tabAngles": "பிளவுஸ் கோணங்கள்",
-    "detail.tabColors": "நிறங்கள் & பொருத்தமான புடவைகள்",
+    "detail.tabColors": "நிறங்கள்",
+    "detail.price": "விலை",
     "detail.fabric": "துணி",
     "detail.work": "வேலைப்பாடு",
     "detail.goldSpec": "தங்க விவரம்",

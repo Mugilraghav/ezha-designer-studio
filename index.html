@@ -85,7 +85,7 @@
     rel="stylesheet"
   />
   <link rel="preload" as="image" href="assets/images/hero-bridal.jpg" fetchpriority="high" />
-  <link rel="stylesheet" href="css/styles.css?v=20261212e" />
+  <link rel="stylesheet" href="css/styles.css?v=20261213" />
 </head>
 <body data-page="home">
   <a class="skip-link" href="#main-content" data-i18n="a11y.skipToContent">Skip to main content</a>
@@ -630,20 +630,18 @@
         <div class="detail-gallery">
           <div class="detail-main-stage" id="detail-zoom-stage" tabindex="0" aria-label="Dress photo zoom viewer. Click to toggle zoom.">
             <img id="detail-main-img" src="" alt="" />
+            <span class="detail-color-badge" id="detail-color-badge" hidden></span>
             <span class="zoom-hint" id="zoom-hint" data-i18n="detail.zoomHint">🔍 Tap or hover to zoom</span>
           </div>
 
           <div class="detail-multi-box">
-            <div class="detail-multi-tabs" role="tablist" aria-label="Photo view options">
-              <button type="button" class="detail-multi-tab is-active" id="detail-tab-angles" data-detail-tab="angles" data-i18n="detail.tabAngles">
-                Blouse Angles
-              </button>
-              <button type="button" class="detail-multi-tab" id="detail-tab-colors" data-detail-tab="colors" data-i18n="detail.tabColors">
-                Colours &amp; Matching Sarees
+            <div class="detail-multi-tabs" role="group" aria-label="Colour options">
+              <button type="button" class="detail-multi-tab" id="detail-tab-colors" aria-pressed="false" data-i18n="detail.tabColors">
+                Colours
               </button>
             </div>
-            <div id="detail-panel-angles" class="detail-thumbs" role="group" aria-label="Multiple angles of the blouse"></div>
-            <div id="detail-panel-colors" class="detail-color-pairings" hidden></div>
+            <div id="detail-panel-angles" class="detail-thumbs detail-thumbs--scroll" role="group" aria-label="Collection photos"></div>
+            <div id="detail-panel-colors" class="detail-colors-panel" hidden></div>
           </div>
         </div>
 
@@ -653,9 +651,11 @@
             <span class="detail-code" id="modal-dress-code"></span>
           </div>
           <h2 class="detail-title" id="modal-dress-name"></h2>
+          <div class="detail-price-pill" id="modal-dress-price" hidden></div>
           <p class="detail-desc" id="modal-dress-desc"></p>
 
           <dl class="detail-specs">
+            <div class="spec-row" id="modal-price-row" hidden><dt data-i18n="detail.price">Price</dt><dd id="modal-dress-price-spec"></dd></div>
             <div class="spec-row"><dt data-i18n="detail.fabric">Fabric</dt><dd id="modal-dress-fabric"></dd></div>
             <div class="spec-row"><dt data-i18n="detail.work">Work Type</dt><dd id="modal-dress-work"></dd></div>
             <div class="spec-row" id="modal-gold-row" hidden><dt data-i18n="detail.goldSpec">Gold Note</dt><dd id="modal-dress-gold"></dd></div>
@@ -822,9 +822,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/storage.js?v=20261212e"></script>
-  <script src="js/i18n.js?v=20261212e"></script>
-  <script src="js/data.js?v=20261212e"></script>
-  <script src="js/app.js?v=20261212e"></script>
+  <script src="js/storage.js?v=20261213"></script>
+  <script src="js/i18n.js?v=20261213"></script>
+  <script src="js/data.js?v=20261213"></script>
+  <script src="js/app.js?v=20261213"></script>
 </body>
 </html>

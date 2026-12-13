@@ -342,6 +342,7 @@
         <div class="royal-card__body">
           <span class="royal-card__code">${piece.code} • ${piece.fabric}</span>
           <h3 class="royal-card__title">${loc(piece.name)}</h3>
+          ${piece.price ? `<div class="card-price-tag card-price-tag--royal">${loc(piece.price)}</div>` : ""}
           <p class="royal-card__desc">${loc(piece.shortDesc)}</p>
           <p class="royal-card__meta">${loc(piece.workType)}</p>
           <div class="royal-card__actions">
@@ -677,6 +678,7 @@
         <div class="dress-card__body">
           <span class="dress-card__fabric">${dress.fabric} • ${dress.color}</span>
           <h3 class="dress-card__title">${loc(dress.name)}</h3>
+          ${dress.price ? `<div class="card-price-tag">${loc(dress.price)}</div>` : ""}
           <p class="dress-card__desc">${loc(dress.shortDesc)}</p>
           <div class="dress-card__actions">
             <button type="button" class="btn btn-primary dress-card__view-btn" data-view-id="${dress.id}">
@@ -723,7 +725,21 @@
     initDirectionalReveals();
   }
 
-  /* ==================== DRESS DETAIL MODAL (MULTIPLE ANGLES + COLOURS & MATCHING SAREES) ==================== */
+  const DEFAULT_FIVE_DOTS = [
+    { colorName: "Bridal Maroon", hex: "#7B1E2B", cssFilter: "none" },
+    { colorName: "Royal Blue", hex: "#1B3F8B", cssFilter: "hue-rotate(205deg) saturate(1.15)" },
+    { colorName: "Emerald Green", hex: "#0E5E42", cssFilter: "hue-rotate(135deg) saturate(1.08)" },
+    { colorName: "Royal Purple", hex: "#531B6B", cssFilter: "hue-rotate(270deg) saturate(1.12)" },
+    { colorName: "Mustard Gold", hex: "#B87D14", cssFilter: "hue-rotate(42deg) saturate(1.2) brightness(1.05)" }
+  ];
+
+  function resolvePhotoColorLabel(imgObj, dress) {
+    const raw = (imgObj && imgObj.label ? String(imgObj.label) : "").trim();
+    if (raw && !/^angle\s*\d+$/i.test(raw)) return raw;
+    return dress.color || loc(dress.name);
+  }
+
+  /* ==================== DRESS DETAIL MODAL (COLOUR VIEW + 5 DOTS + HORIZONTAL SCROLL) ==================== */
   function openDressModal(dressId) {
     const dress = findPieceById(dressId);
     if (!dress) return;
@@ -735,100 +751,187 @@
     const modal = document.getElementById("dress-modal");
     const zoomStage = document.getElementById("detail-zoom-stage");
     const mainImg = document.getElementById("detail-main-img");
+    const colorBadge = document.getElementById("detail-color-badge");
     const anglesPanel = document.getElementById("detail-panel-angles");
     const colorsPanel = document.getElementById("detail-panel-colors");
-    const tabAngles = document.getElementById("detail-tab-angles");
     const tabColors = document.getElementById("detail-tab-colors");
 
     if (!modal || !zoomStage || !mainImg) return;
 
     zoomStage.classList.remove("is-zoomed");
     mainImg.style.transformOrigin = "center center";
+    mainImg.style.filter = "";
     mainImg.src = dress.images[0].src;
     mainImg.alt = dress.images[0].alt || loc(dress.name);
+    if (colorBadge) colorBadge.hidden = true;
 
-    // Tab 1: Multiple Blouse Angles
+    // Initial horizontal strip of uploaded photos labeled with their colour names
     anglesPanel.innerHTML = "";
     dress.images.forEach((imgObj, idx) => {
+      const labelText = resolvePhotoColorLabel(imgObj, dress);
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `detail-thumb-btn${idx === 0 ? " is-active" : ""}`;
-      btn.setAttribute("aria-label", `View ${imgObj.label || `Angle ${idx + 1}`}`);
+      btn.setAttribute("aria-label", `View ${labelText}`);
       btn.innerHTML = `
-        <img src="${imgObj.src}" alt="" />
-        <span>${imgObj.label || `Angle ${idx + 1}`}</span>
+        <img src="${imgObj.src}" alt="${labelText}" />
+        <span>${labelText}</span>
       `;
       btn.addEventListener("click", () => {
         zoomStage.classList.remove("is-zoomed");
+        mainImg.style.filter = "";
         mainImg.src = imgObj.src;
-        mainImg.alt = imgObj.alt || loc(dress.name);
+        mainImg.alt = imgObj.alt || `${loc(dress.name)} — ${labelText}`;
+        if (colorBadge) {
+          colorBadge.textContent = labelText;
+          colorBadge.hidden = false;
+        }
+        state.activePairingNote = labelText;
         anglesPanel.querySelectorAll(".detail-thumb-btn").forEach((b, i) => {
           b.classList.toggle("is-active", i === idx);
         });
+        updateModalEnquiryLinks(dress);
       });
       anglesPanel.appendChild(btn);
     });
 
-    // Tab 2: Multiple Colour Options with Matching Sarees
+    // Colours Panel: 5 colour dots + Horizontal scrollable uploaded colour pictures
     const pairings = dress.colorPairings && dress.colorPairings.length ? dress.colorPairings : [];
-    colorsPanel.innerHTML = "";
-    if (pairings.length === 0) {
-      tabColors.hidden = true;
-    } else {
-      tabColors.hidden = false;
-      pairings.forEach((pair, idx) => {
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = `pairing-card${idx === 0 ? " is-active" : ""}`;
-        card.innerHTML = `
-          <img src="${pair.src}" alt="${pair.colorName} blouse" />
-          <img src="${pair.sareeImg || pair.src}" alt="Matching saree for ${pair.colorName}" />
-          <div class="pairing-card__info">
-            <span class="pairing-card__name">
-              <span class="mc-swatch-dot" style="background:${pair.hex || "#7B1E2B"}; width:11px; height:11px;"></span>
-              ${pair.colorName}
-            </span>
-            <span class="pairing-card__saree">${pair.sareeMatch}</span>
-          </div>
-        `;
-        card.addEventListener("click", () => {
-          zoomStage.classList.remove("is-zoomed");
-          mainImg.src = pair.src;
-          mainImg.alt = `${loc(dress.name)} in ${pair.colorName} — ${pair.sareeMatch}`;
-          state.activePairingNote = `${pair.colorName} (${pair.sareeMatch})`;
-          colorsPanel.querySelectorAll(".pairing-card").forEach((c, i) => {
-            c.classList.toggle("is-active", i === idx);
-          });
-          updateModalEnquiryLinks(dress);
-        });
-        colorsPanel.appendChild(card);
-      });
+    const fiveDots = pairings.slice(0, 5).map((p) => ({
+      colorName: p.colorName || "Custom Shade",
+      hex: p.hex || "#7B1E2B",
+      src: p.src,
+      cssFilter: "none"
+    }));
+    for (const def of DEFAULT_FIVE_DOTS) {
+      if (fiveDots.length >= 5) break;
+      if (!fiveDots.some((d) => d.colorName.toLowerCase() === def.colorName.toLowerCase())) {
+        fiveDots.push({ ...def, src: null });
+      }
     }
 
-    // Reset to Angles tab on open
-    tabAngles.classList.add("is-active");
-    tabColors.classList.remove("is-active");
-    anglesPanel.hidden = false;
-    colorsPanel.hidden = true;
+    colorsPanel.innerHTML = "";
 
-    tabAngles.onclick = () => {
-      tabAngles.classList.add("is-active");
+    const dotsWrap = document.createElement("div");
+    dotsWrap.className = "detail-color-dots";
+    dotsWrap.setAttribute("role", "group");
+    dotsWrap.setAttribute("aria-label", "Select blouse colour");
+
+    const scrollRow = document.createElement("div");
+    scrollRow.className = "detail-colors-scroll";
+    scrollRow.setAttribute("role", "group");
+    scrollRow.setAttribute("aria-label", "Uploaded colour pictures");
+
+    function applyColorSelection(dotIdx, pairIdx) {
+      zoomStage.classList.remove("is-zoomed");
+      dotsWrap.querySelectorAll(".detail-dot-btn").forEach((d, i) => d.classList.toggle("is-active", i === dotIdx));
+      scrollRow.querySelectorAll(".detail-color-card").forEach((c, i) => c.classList.toggle("is-active", i === pairIdx));
+
+      if (pairIdx >= 0 && pairings[pairIdx]) {
+        const chosen = pairings[pairIdx];
+        mainImg.style.filter = "";
+        mainImg.src = chosen.src;
+        mainImg.alt = `${loc(dress.name)} — ${chosen.colorName}`;
+        if (colorBadge) {
+          colorBadge.textContent = chosen.colorName;
+          colorBadge.hidden = false;
+        }
+        state.activePairingNote = chosen.colorName;
+      } else if (dotIdx >= 0 && fiveDots[dotIdx]) {
+        const dot = fiveDots[dotIdx];
+        mainImg.src = dress.images[0].src;
+        mainImg.style.filter = dot.cssFilter || "none";
+        mainImg.alt = `${loc(dress.name)} — ${dot.colorName} preview`;
+        if (colorBadge) {
+          colorBadge.textContent = `${dot.colorName}`;
+          colorBadge.hidden = false;
+        }
+        state.activePairingNote = dot.colorName;
+      }
+      updateModalEnquiryLinks(dress);
+    }
+
+    fiveDots.forEach((dot, dIdx) => {
+      const dotBtn = document.createElement("button");
+      dotBtn.type = "button";
+      dotBtn.className = `detail-dot-btn${dIdx === 0 ? " is-active" : ""}`;
+      dotBtn.style.backgroundColor = dot.hex;
+      dotBtn.title = dot.colorName;
+      dotBtn.setAttribute("aria-label", `Select ${dot.colorName}`);
+      dotBtn.addEventListener("click", () => {
+        const matchIdx = dot.src
+          ? pairings.findIndex((p) => p.src === dot.src && p.colorName === dot.colorName)
+          : pairings.findIndex((p) => (p.colorName || "").toLowerCase() === dot.colorName.toLowerCase());
+        applyColorSelection(dIdx, matchIdx);
+      });
+      dotsWrap.appendChild(dotBtn);
+    });
+
+    colorsPanel.appendChild(dotsWrap);
+
+    if (pairings.length > 0) {
+      pairings.forEach((pair, pIdx) => {
+        const cCard = document.createElement("button");
+        cCard.type = "button";
+        cCard.className = `detail-color-card${pIdx === 0 ? " is-active" : ""}`;
+        cCard.innerHTML = `
+          <img src="${pair.src}" alt="${pair.colorName}" />
+          <span class="detail-color-card__label">
+            <span class="mc-swatch-dot" style="background:${pair.hex || "#7B1E2B"}; width:10px; height:10px;"></span>
+            <span>${pair.colorName}</span>
+          </span>
+        `;
+        cCard.addEventListener("click", () => {
+          const matchingDotIdx = fiveDots.findIndex(
+            (d) => (d.colorName || "").toLowerCase() === (pair.colorName || "").toLowerCase()
+          );
+          applyColorSelection(matchingDotIdx, pIdx);
+        });
+        scrollRow.appendChild(cCard);
+      });
+      colorsPanel.appendChild(scrollRow);
+    }
+
+    // Default open state: show main photos; clicking Colours hides main strip & shows only Colours
+    if (tabColors) {
+      tabColors.hidden = false;
       tabColors.classList.remove("is-active");
+      tabColors.setAttribute("aria-pressed", "false");
       anglesPanel.hidden = false;
       colorsPanel.hidden = true;
-    };
 
-    tabColors.onclick = () => {
-      tabColors.classList.add("is-active");
-      tabAngles.classList.remove("is-active");
-      colorsPanel.hidden = false;
-      anglesPanel.hidden = true;
-    };
+      tabColors.onclick = () => {
+        const showColors = colorsPanel.hidden;
+        colorsPanel.hidden = !showColors;
+        anglesPanel.hidden = showColors;
+        tabColors.classList.toggle("is-active", showColors);
+        tabColors.setAttribute("aria-pressed", String(showColors));
+      };
+    }
 
     document.getElementById("modal-dress-category").textContent =
       dress.usesRealGoldCoins !== undefined ? "Royal Luxury" : dress.category;
     document.getElementById("modal-dress-code").textContent = dress.code;
     document.getElementById("modal-dress-name").textContent = loc(dress.name);
+
+    const pricePill = document.getElementById("modal-dress-price");
+    const priceRow = document.getElementById("modal-price-row");
+    const priceSpec = document.getElementById("modal-dress-price-spec");
+    const formattedPrice = loc(dress.price);
+    if (formattedPrice) {
+      if (pricePill) {
+        pricePill.textContent = formattedPrice;
+        pricePill.hidden = false;
+      }
+      if (priceRow && priceSpec) {
+        priceSpec.textContent = formattedPrice;
+        priceRow.hidden = false;
+      }
+    } else {
+      if (pricePill) pricePill.hidden = true;
+      if (priceRow) priceRow.hidden = true;
+    }
+
     document.getElementById("modal-dress-desc").textContent = loc(dress.shortDesc);
     document.getElementById("modal-dress-fabric").textContent = `${dress.fabric} (${dress.color})`;
     document.getElementById("modal-dress-work").textContent = loc(dress.workType);
