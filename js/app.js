@@ -90,6 +90,42 @@
     return `mailto:${window.EZHA_CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
+  function buildPieceShareUrl(dress, colorName) {
+    if (!dress || !dress.id) return "https://ezha.co.in/";
+    const isRoyal = dress.usesRealGoldCoins !== undefined || dress.target === "royal";
+    const path = isRoyal ? "/royal-luxury.html" : "/";
+    const params = new URLSearchParams({ piece: dress.id });
+    if (colorName) {
+      params.set("color", colorName);
+    }
+    return `https://ezha.co.in${path}?${params.toString()}`;
+  }
+
+  function syncModalUrl(dressId, colorName) {
+    try {
+      const url = new URL(window.location.href);
+      if (dressId) {
+        url.searchParams.set("piece", dressId);
+        if (colorName) {
+          url.searchParams.set("color", colorName);
+        } else {
+          url.searchParams.delete("color");
+        }
+      } else {
+        url.searchParams.delete("piece");
+        url.searchParams.delete("color");
+      }
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    } catch {
+      // Ignore history API errors
+    }
+  }
+
+  function findPieceByDropdownValue(val) {
+    if (!val) return null;
+    return getAllCatalogPieces().find((d) => `${loc(d.name)} (${d.code})` === val) || null;
+  }
+
   function jumpToEnquiryForm(dressValue, prefillMessage) {
     const contactEl = document.getElementById("contact");
     if (!contactEl) {
@@ -327,7 +363,8 @@
     grid.innerHTML = "";
 
     getRoyalPieces().forEach((piece) => {
-      const waMsg = `Vanakkam Ezha Designer Studio Karur! I am asking about "${loc(piece.name)}" (${piece.code}) from THE ROYAL LUXURY COLLECTION.`;
+      const pieceUrl = buildPieceShareUrl(piece);
+      const waMsg = `Vanakkam Ezha Designer Studio Karur!\nI am asking about "${loc(piece.name)}" (${piece.code}) from THE ROYAL LUXURY COLLECTION.\nView Design: ${pieceUrl}`;
       const card = document.createElement("article");
       card.className = "royal-card";
       card.innerHTML = `
@@ -657,7 +694,8 @@
 
     pageItems.forEach((dress) => {
       const isSaved = state.savedIds.includes(dress.id);
-      const waMsg = `Vanakkam Ezha Designer Studio Karur! I am interested in "${loc(dress.name)}" (${dress.code}, ${dress.fabric}). Could you share custom options and timelines?`;
+      const pieceUrl = buildPieceShareUrl(dress);
+      const waMsg = `Vanakkam Ezha Designer Studio Karur!\nI am interested in "${loc(dress.name)}" (${dress.code}, ${dress.fabric}). Could you share custom options and timelines?\nView Design: ${pieceUrl}`;
 
       const card = document.createElement("article");
       card.className = "dress-card";
@@ -725,22 +763,14 @@
     initDirectionalReveals();
   }
 
-  const DEFAULT_FIVE_DOTS = [
-    { colorName: "Bridal Maroon", hex: "#7B1E2B", cssFilter: "none" },
-    { colorName: "Royal Blue", hex: "#1B3F8B", cssFilter: "hue-rotate(205deg) saturate(1.15)" },
-    { colorName: "Emerald Green", hex: "#0E5E42", cssFilter: "hue-rotate(135deg) saturate(1.08)" },
-    { colorName: "Royal Purple", hex: "#531B6B", cssFilter: "hue-rotate(270deg) saturate(1.12)" },
-    { colorName: "Mustard Gold", hex: "#B87D14", cssFilter: "hue-rotate(42deg) saturate(1.2) brightness(1.05)" }
-  ];
-
   function resolvePhotoColorLabel(imgObj, dress) {
     const raw = (imgObj && imgObj.label ? String(imgObj.label) : "").trim();
     if (raw && !/^angle\s*\d+$/i.test(raw)) return raw;
     return dress.color || loc(dress.name);
   }
 
-  /* ==================== DRESS DETAIL MODAL (COLOUR VIEW + 5 DOTS + HORIZONTAL SCROLL) ==================== */
-  function openDressModal(dressId) {
+  /* ==================== DRESS DETAIL MODAL (UPLOADED COLOURS ONLY + DEEP LINKING) ==================== */
+  function openDressModal(dressId, initialColor = "") {
     const dress = findPieceById(dressId);
     if (!dress) return;
 
@@ -765,6 +795,22 @@
     mainImg.alt = dress.images[0].alt || loc(dress.name);
     if (colorBadge) colorBadge.hidden = true;
 
+    function selectMainImage(imgObj, labelText, idx) {
+      zoomStage.classList.remove("is-zoomed");
+      mainImg.style.filter = "";
+      mainImg.src = imgObj.src;
+      mainImg.alt = imgObj.alt || `${loc(dress.name)} — ${labelText}`;
+      if (colorBadge) {
+        colorBadge.textContent = labelText;
+        colorBadge.hidden = false;
+      }
+      state.activePairingNote = labelText;
+      anglesPanel.querySelectorAll(".detail-thumb-btn").forEach((b, i) => {
+        b.classList.toggle("is-active", i === idx);
+      });
+      updateModalEnquiryLinks(dress);
+    }
+
     // Initial horizontal strip of uploaded photos labeled with their colour names
     anglesPanel.innerHTML = "";
     dress.images.forEach((imgObj, idx) => {
@@ -777,136 +823,122 @@
         <img src="${imgObj.src}" alt="${labelText}" />
         <span>${labelText}</span>
       `;
-      btn.addEventListener("click", () => {
-        zoomStage.classList.remove("is-zoomed");
-        mainImg.style.filter = "";
-        mainImg.src = imgObj.src;
-        mainImg.alt = imgObj.alt || `${loc(dress.name)} — ${labelText}`;
-        if (colorBadge) {
-          colorBadge.textContent = labelText;
-          colorBadge.hidden = false;
-        }
-        state.activePairingNote = labelText;
-        anglesPanel.querySelectorAll(".detail-thumb-btn").forEach((b, i) => {
-          b.classList.toggle("is-active", i === idx);
-        });
-        updateModalEnquiryLinks(dress);
-      });
+      btn.addEventListener("click", () => selectMainImage(imgObj, labelText, idx));
       anglesPanel.appendChild(btn);
     });
 
-    // Colours Panel: 5 colour dots + Horizontal scrollable uploaded colour pictures
-    const pairings = dress.colorPairings && dress.colorPairings.length ? dress.colorPairings : [];
-    const fiveDots = pairings.slice(0, 5).map((p) => ({
-      colorName: p.colorName || "Custom Shade",
-      hex: p.hex || "#7B1E2B",
-      src: p.src,
-      cssFilter: "none"
-    }));
-    for (const def of DEFAULT_FIVE_DOTS) {
-      if (fiveDots.length >= 5) break;
-      if (!fiveDots.some((d) => d.colorName.toLowerCase() === def.colorName.toLowerCase())) {
-        fiveDots.push({ ...def, src: null });
-      }
-    }
+    // Colours Panel: ONLY the colours actually uploaded for this piece in Owner Studio
+    const pairings = Array.isArray(dress.colorPairings)
+      ? dress.colorPairings.filter((p) => p && p.src)
+      : [];
 
     colorsPanel.innerHTML = "";
 
     const dotsWrap = document.createElement("div");
     dotsWrap.className = "detail-color-dots";
     dotsWrap.setAttribute("role", "group");
-    dotsWrap.setAttribute("aria-label", "Select blouse colour");
+    dotsWrap.setAttribute("aria-label", "Select uploaded colour");
 
     const scrollRow = document.createElement("div");
     scrollRow.className = "detail-colors-scroll";
     scrollRow.setAttribute("role", "group");
     scrollRow.setAttribute("aria-label", "Uploaded colour pictures");
 
-    function applyColorSelection(dotIdx, pairIdx) {
+    function applyColorSelection(pairIdx) {
+      if (pairIdx < 0 || !pairings[pairIdx]) return;
       zoomStage.classList.remove("is-zoomed");
-      dotsWrap.querySelectorAll(".detail-dot-btn").forEach((d, i) => d.classList.toggle("is-active", i === dotIdx));
+      dotsWrap.querySelectorAll(".detail-dot-btn").forEach((d, i) => d.classList.toggle("is-active", i === pairIdx));
       scrollRow.querySelectorAll(".detail-color-card").forEach((c, i) => c.classList.toggle("is-active", i === pairIdx));
 
-      if (pairIdx >= 0 && pairings[pairIdx]) {
-        const chosen = pairings[pairIdx];
-        mainImg.style.filter = "";
-        mainImg.src = chosen.src;
-        mainImg.alt = `${loc(dress.name)} — ${chosen.colorName}`;
-        if (colorBadge) {
-          colorBadge.textContent = chosen.colorName;
-          colorBadge.hidden = false;
-        }
-        state.activePairingNote = chosen.colorName;
-      } else if (dotIdx >= 0 && fiveDots[dotIdx]) {
-        const dot = fiveDots[dotIdx];
-        mainImg.src = dress.images[0].src;
-        mainImg.style.filter = dot.cssFilter || "none";
-        mainImg.alt = `${loc(dress.name)} — ${dot.colorName} preview`;
-        if (colorBadge) {
-          colorBadge.textContent = `${dot.colorName}`;
-          colorBadge.hidden = false;
-        }
-        state.activePairingNote = dot.colorName;
+      const chosen = pairings[pairIdx];
+      const chosenName = chosen.colorName || `Colour ${pairIdx + 1}`;
+      mainImg.style.filter = "";
+      mainImg.src = chosen.src;
+      mainImg.alt = `${loc(dress.name)} — ${chosenName}`;
+      if (colorBadge) {
+        colorBadge.textContent = chosenName;
+        colorBadge.hidden = false;
       }
+      state.activePairingNote = chosenName;
       updateModalEnquiryLinks(dress);
     }
 
-    fiveDots.forEach((dot, dIdx) => {
-      const dotBtn = document.createElement("button");
-      dotBtn.type = "button";
-      dotBtn.className = `detail-dot-btn${dIdx === 0 ? " is-active" : ""}`;
-      dotBtn.style.backgroundColor = dot.hex;
-      dotBtn.title = dot.colorName;
-      dotBtn.setAttribute("aria-label", `Select ${dot.colorName}`);
-      dotBtn.addEventListener("click", () => {
-        const matchIdx = dot.src
-          ? pairings.findIndex((p) => p.src === dot.src && p.colorName === dot.colorName)
-          : pairings.findIndex((p) => (p.colorName || "").toLowerCase() === dot.colorName.toLowerCase());
-        applyColorSelection(dIdx, matchIdx);
-      });
-      dotsWrap.appendChild(dotBtn);
-    });
-
-    colorsPanel.appendChild(dotsWrap);
-
     if (pairings.length > 0) {
       pairings.forEach((pair, pIdx) => {
+        const pairLabel = pair.colorName || `Colour ${pIdx + 1}`;
+        const dotBtn = document.createElement("button");
+        dotBtn.type = "button";
+        dotBtn.className = "detail-dot-btn";
+        dotBtn.style.backgroundColor = pair.hex || "#7B1E2B";
+        dotBtn.title = pairLabel;
+        dotBtn.setAttribute("aria-label", `Select ${pairLabel}`);
+        dotBtn.addEventListener("click", () => applyColorSelection(pIdx));
+        dotsWrap.appendChild(dotBtn);
+
         const cCard = document.createElement("button");
         cCard.type = "button";
-        cCard.className = `detail-color-card${pIdx === 0 ? " is-active" : ""}`;
+        cCard.className = "detail-color-card";
         cCard.innerHTML = `
-          <img src="${pair.src}" alt="${pair.colorName}" />
+          <img src="${pair.src}" alt="${pairLabel}" />
           <span class="detail-color-card__label">
             <span class="mc-swatch-dot" style="background:${pair.hex || "#7B1E2B"}; width:10px; height:10px;"></span>
-            <span>${pair.colorName}</span>
+            <span>${pairLabel}</span>
           </span>
         `;
-        cCard.addEventListener("click", () => {
-          const matchingDotIdx = fiveDots.findIndex(
-            (d) => (d.colorName || "").toLowerCase() === (pair.colorName || "").toLowerCase()
-          );
-          applyColorSelection(matchingDotIdx, pIdx);
-        });
+        cCard.addEventListener("click", () => applyColorSelection(pIdx));
         scrollRow.appendChild(cCard);
       });
+
+      colorsPanel.appendChild(dotsWrap);
       colorsPanel.appendChild(scrollRow);
     }
 
-    // Default open state: show main photos; clicking Colours hides main strip & shows only Colours
+    // Check if an initial colour from URL (?color=...) matches uploaded colours or main photos
+    const normalizedTarget = (initialColor || "").trim().toLowerCase();
+    const matchedPairingIdx = normalizedTarget
+      ? pairings.findIndex((p) => (p.colorName || "").trim().toLowerCase() === normalizedTarget)
+      : -1;
+    const matchedImageIdx =
+      normalizedTarget && matchedPairingIdx === -1
+        ? dress.images.findIndex((imgObj) => resolvePhotoColorLabel(imgObj, dress).trim().toLowerCase() === normalizedTarget)
+        : -1;
+
     if (tabColors) {
-      tabColors.hidden = false;
-      tabColors.classList.remove("is-active");
-      tabColors.setAttribute("aria-pressed", "false");
-      anglesPanel.hidden = false;
-      colorsPanel.hidden = true;
+      const hasUploadedColors = pairings.length > 0;
+      tabColors.hidden = !hasUploadedColors;
+
+      if (hasUploadedColors && matchedPairingIdx >= 0) {
+        colorsPanel.hidden = false;
+        anglesPanel.hidden = true;
+        tabColors.classList.add("is-active");
+        tabColors.setAttribute("aria-pressed", "true");
+        applyColorSelection(matchedPairingIdx);
+      } else {
+        tabColors.classList.remove("is-active");
+        tabColors.setAttribute("aria-pressed", "false");
+        anglesPanel.hidden = false;
+        colorsPanel.hidden = true;
+        if (matchedImageIdx >= 0) {
+          const matchedImg = dress.images[matchedImageIdx];
+          selectMainImage(matchedImg, resolvePhotoColorLabel(matchedImg, dress), matchedImageIdx);
+        }
+      }
 
       tabColors.onclick = () => {
+        if (!hasUploadedColors) return;
         const showColors = colorsPanel.hidden;
         colorsPanel.hidden = !showColors;
         anglesPanel.hidden = showColors;
         tabColors.classList.toggle("is-active", showColors);
         tabColors.setAttribute("aria-pressed", String(showColors));
       };
+    } else {
+      anglesPanel.hidden = false;
+      colorsPanel.hidden = true;
+      if (matchedImageIdx >= 0) {
+        const matchedImg = dress.images[matchedImageIdx];
+        selectMainImage(matchedImg, resolvePhotoColorLabel(matchedImg, dress), matchedImageIdx);
+      }
     }
 
     document.getElementById("modal-dress-category").textContent =
@@ -1000,10 +1032,12 @@
   }
 
   function updateModalEnquiryLinks(dress) {
-    const pairingLine = state.activePairingNote ? `\n• Colour & Saree Match: ${state.activePairingNote}` : "";
-    const waText = `Vanakkam Ezha Designer Studio Karur!\nI would like to ask about:\n• Piece: ${loc(dress.name)} (${dress.code})\n• Fabric: ${dress.fabric}\n• Preferred Size: ${state.activeSize}${pairingLine}\n\nPlease share custom options and dates.`;
+    const pieceUrl = buildPieceShareUrl(dress, state.activePairingNote);
+    syncModalUrl(dress.id, state.activePairingNote);
+    const pairingLine = state.activePairingNote ? `\n• Selected Colour: ${state.activePairingNote}` : "";
+    const waText = `Vanakkam Ezha Designer Studio Karur!\nI would like to ask about:\n• Piece: ${loc(dress.name)} (${dress.code})\n• Fabric: ${dress.fabric}\n• Preferred Size: ${state.activeSize}${pairingLine}\n• Design Link: ${pieceUrl}\n\nPlease share custom options and dates.`;
     const emailSubject = `Enquiry: ${loc(dress.name)} (${dress.code})`;
-    const emailBody = `Vanakkam Ezha Designer Studio Karur Team,\n\nI am interested in:\n\nPiece: ${loc(dress.name)} (${dress.code})\nFabric: ${dress.fabric}\nPreferred Size: ${state.activeSize}${pairingLine}\n\nPlease share custom options and timelines.\n\nThank you!`;
+    const emailBody = `Vanakkam Ezha Designer Studio Karur Team,\n\nI am interested in:\n\nPiece: ${loc(dress.name)} (${dress.code})\nFabric: ${dress.fabric}\nPreferred Size: ${state.activeSize}${pairingLine}\nDesign Link: ${pieceUrl}\n\nPlease share custom options and timelines.\n\nThank you!`;
 
     document.getElementById("modal-wa-btn").href = buildWhatsappUrl(waText);
     document.getElementById("modal-email-btn").href = buildMailtoUrl(emailSubject, emailBody);
@@ -1027,6 +1061,7 @@
     modal.hidden = true;
     document.body.style.overflow = "";
     state.activeDressId = null;
+    syncModalUrl(null, "");
   }
 
   function setupDetailZoom() {
@@ -1101,7 +1136,7 @@
     });
 
     const summaryLines = savedDresses
-      .map((d, i) => `${i + 1}. ${loc(d.name)} (${d.code} — ${d.fabric})`)
+      .map((d, i) => `${i + 1}. ${loc(d.name)} (${d.code} — ${d.fabric})\n   View Design: ${buildPieceShareUrl(d)}`)
       .join("\n");
 
     const waAllText = `Vanakkam Ezha Designer Studio Karur!\nI saved these designs from your lookbook and would like to ask about custom options & dates:\n\n${summaryLines}`;
@@ -1342,8 +1377,10 @@
 
       await uploader.waitIfUploading();
       const refLine = uploader.getRefLine();
+      const matchedPiece = findPieceByDropdownValue(data.dress);
+      const pieceUrlLine = matchedPiece ? `\nDesign Link: ${buildPieceShareUrl(matchedPiece)}` : "";
       const subject = `Ezha Karur Studio Enquiry — ${data.dress} (${data.name})`;
-      const body = `Vanakkam Ezha Designer Studio Karur,\n\nName: ${data.name}\nPhone/WhatsApp: ${data.phone}\nOutfit / Service: ${data.dress}\nOccasion: ${data.occasion}\nNeeded By: ${data.neededBy}\n\nNotes:\n${data.message}${refLine}`;
+      const body = `Vanakkam Ezha Designer Studio Karur,\n\nName: ${data.name}\nPhone/WhatsApp: ${data.phone}\nOutfit / Service: ${data.dress}\nOccasion: ${data.occasion}\nNeeded By: ${data.neededBy}${pieceUrlLine}\n\nNotes:\n${data.message}${refLine}`;
 
       feedback.textContent =
         state.lang === "ta"
@@ -1365,7 +1402,9 @@
 
       await uploader.waitIfUploading();
       const refLine = uploader.getRefLine();
-      const waText = `Vanakkam Ezha Designer Studio Karur!\nName: ${data.name}\nPhone: ${data.phone}\nOutfit/Service: ${data.dress}\nOccasion: ${data.occasion}\nNeeded By: ${data.neededBy}\nNotes: ${data.message}${refLine}`;
+      const matchedPiece = findPieceByDropdownValue(data.dress);
+      const pieceUrlLine = matchedPiece ? `\nDesign Link: ${buildPieceShareUrl(matchedPiece)}` : "";
+      const waText = `Vanakkam Ezha Designer Studio Karur!\nName: ${data.name}\nPhone: ${data.phone}\nOutfit/Service: ${data.dress}\nOccasion: ${data.occasion}\nNeeded By: ${data.neededBy}${pieceUrlLine}\nNotes: ${data.message}${refLine}`;
 
       feedback.textContent =
         state.lang === "ta"
@@ -1735,6 +1774,20 @@
     initDirectionalReveals();
   }
 
+  function openDeepLinkedPiece() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const pieceId = params.get("piece");
+      if (!pieceId) return false;
+      const color = params.get("color") || "";
+      if (!findPieceById(pieceId)) return false;
+      openDressModal(pieceId, color);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   function init() {
     const yr = document.getElementById("footer-year");
     if (yr) yr.textContent = String(new Date().getFullYear());
@@ -1745,10 +1798,17 @@
     refreshAllUI();
     startHeroAutoplay();
 
+    let deepLinkHandled = openDeepLinkedPiece();
+
     // Sync live edits (seasonal banner, uploaded/replaced collections) from Supabase
     if (window.EZHA_STORAGE && typeof window.EZHA_STORAGE.syncFromCloud === "function") {
       window.EZHA_STORAGE.syncFromCloud().then((ok) => {
-        if (ok) refreshAllUI();
+        if (ok) {
+          refreshAllUI();
+          if (!deepLinkHandled && !state.activeDressId) {
+            deepLinkHandled = openDeepLinkedPiece();
+          }
+        }
       });
     }
   }
