@@ -85,7 +85,7 @@
     rel="stylesheet"
   />
   <link rel="preload" as="image" href="assets/images/hero-bridal.jpg" fetchpriority="high" />
-  <link rel="stylesheet" href="css/styles.css?v=20261213b" />
+  <link rel="stylesheet" href="css/styles.css?v=20261213d" />
 </head>
 <body data-page="home">
   <a class="skip-link" href="#main-content" data-i18n="a11y.skipToContent">Skip to main content</a>
@@ -651,11 +651,17 @@
             <span class="detail-code" id="modal-dress-code"></span>
           </div>
           <h2 class="detail-title" id="modal-dress-name"></h2>
-          <div class="detail-price-pill" id="modal-dress-price" hidden></div>
+          <div class="detail-offer-strip">
+            <div class="detail-price-pill" id="modal-dress-price" hidden></div>
+            <div class="detail-offer-pill detail-offer-pill--free" id="modal-dress-free-saree" hidden></div>
+            <div class="detail-offer-pill detail-offer-pill--discount" id="modal-dress-discount" hidden></div>
+          </div>
           <p class="detail-desc" id="modal-dress-desc"></p>
 
           <dl class="detail-specs">
             <div class="spec-row" id="modal-price-row" hidden><dt data-i18n="detail.price">Price</dt><dd id="modal-dress-price-spec"></dd></div>
+            <div class="spec-row" id="modal-free-saree-row" hidden><dt>Free Saree</dt><dd id="modal-dress-free-saree-spec"></dd></div>
+            <div class="spec-row" id="modal-discount-row" hidden><dt>Discount</dt><dd id="modal-dress-discount-spec"></dd></div>
             <div class="spec-row"><dt data-i18n="detail.fabric">Fabric</dt><dd id="modal-dress-fabric"></dd></div>
             <div class="spec-row"><dt data-i18n="detail.work">Work Type</dt><dd id="modal-dress-work"></dd></div>
             <div class="spec-row" id="modal-gold-row" hidden><dt data-i18n="detail.goldSpec">Gold Note</dt><dd id="modal-dress-gold"></dd></div>
@@ -822,9 +828,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/storage.js?v=20261213b"></script>
-  <script src="js/i18n.js?v=20261213b"></script>
-  <script src="js/data.js?v=20261213b"></script>
-  <script src="js/app.js?v=20261213b"></script>
+  <script src="js/storage.js?v=20261213c"></script>
+  <script src="js/i18n.js?v=20261213c"></script>
+  <script src="js/data.js?v=20261213c"></script>
+  <script src="js/app.js?v=20261213c"></script>
 </body>
 </html>

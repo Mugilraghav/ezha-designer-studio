@@ -228,17 +228,19 @@
     }
     catSelect.value = itemCat;
     document.getElementById("up-fabric").value = item.fabric || "";
-    document.getElementById("up-color").value = item.color || "Kumkum Maroon";
+    document.getElementById("up-color").value = item.color || "";
     document.getElementById("up-occasion").value = item.occasion || "Wedding / Muhurtham";
     document.getElementById("up-timeline").value = locText(item.timeline) || "3 Weeks";
     document.getElementById("up-price").value = locText(item.price) || "";
+    document.getElementById("up-free-saree").value = locText(item.freeSaree);
+    document.getElementById("up-discount").value = locText(item.discount);
     document.getElementById("up-work").value = locText(item.workType);
     document.getElementById("up-desc").value = locText(item.shortDesc);
     document.getElementById("up-real-gold").checked = Boolean(item.usesRealGoldCoins);
 
     state.angleImages = (item.images || []).map((img) => ({
       ...img,
-      label: img.label && !/^angle\s*\d+$/i.test(img.label) ? img.label : (item.color || "Featured Shade")
+      label: img.label && !/^angle\s*\d+$/i.test(img.label) ? img.label : (item.color || "")
     }));
     state.pairingImages = (item.colorPairings || []).map((p) => ({ ...p }));
     renderAnglePreviews();
@@ -324,12 +326,14 @@
       const pageLabel = target === "royal" ? "Royal Luxury" : "Signature Collections";
       const statusTag = !isBuiltin ? "Owner Added (Live)" : isModified ? "Edited Live" : "Default";
       const priceText = locText(item.price) ? ` • ${locText(item.price)}` : "";
+      const freeText = locText(item.freeSaree) ? ` • ${locText(item.freeSaree)}` : "";
+      const discountText = locText(item.discount) ? ` • ${locText(item.discount)}` : "";
       row.innerHTML = `
         <img src="${item.images[0].src}" alt="${locText(item.name)}" />
         <div>
           <strong style="color:var(--color-maroon); font-family:var(--font-serif); font-size:1.1rem;">${locText(item.name)}</strong>
           <div style="font-size:0.78rem; color:var(--color-text-muted);">
-            ${pageLabel} • ${item.category}${priceText} • ${item.images.length} photo(s) • <strong>${statusTag}</strong>
+            ${pageLabel} • ${item.category}${priceText}${freeText}${discountText} • ${item.images.length} photo(s) • <strong>${statusTag}</strong>
           </div>
         </div>
         <div style="display:flex; flex-direction:column; gap:0.35rem;">
@@ -437,7 +441,7 @@
     document.getElementById("up-angles-drop").addEventListener("click", () => angleInput.click());
     angleInput.addEventListener("change", async (e) => {
       const files = Array.from(e.target.files || []);
-      const defaultColor = document.getElementById("up-color").value.trim() || "Custom Shade";
+      const defaultColor = document.getElementById("up-color").value.trim();
       for (const f of files) {
         const dataUrl = await compressImageFile(f);
         state.angleImages.push({
@@ -498,7 +502,7 @@
         const targetId = editingId || `ezh-own-${Date.now()}`;
 
         // Upload any newly added local photos to Supabase Storage CDN
-        const mainColorFallback = document.getElementById("up-color").value.trim() || "Custom Shade";
+        const mainColorFallback = document.getElementById("up-color").value.trim();
         const uploadedAngles = [];
         for (let i = 0; i < state.angleImages.length; i++) {
           const imgObj = state.angleImages[i];
@@ -527,6 +531,8 @@
         const occasion = document.getElementById("up-occasion").value.trim() || "Wedding / Muhurtham";
         const color = mainColorFallback;
         const price = document.getElementById("up-price").value.trim() || "On Request";
+        const freeSaree = document.getElementById("up-free-saree").value.trim();
+        const discount = document.getElementById("up-discount").value.trim();
         const work = document.getElementById("up-work").value.trim() || "Custom Aari & Tailoring";
         const desc = document.getElementById("up-desc").value.trim() || "Handcrafted to order at Ezha Designer Studio, Karur.";
         const timeline = document.getElementById("up-timeline").value.trim() || "3 Weeks";
@@ -538,6 +544,8 @@
           target,
           category,
           price,
+          freeSaree,
+          discount,
           name: { en: name, ta: name },
           fabric,
           occasion,

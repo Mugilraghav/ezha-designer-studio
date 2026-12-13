@@ -11,6 +11,7 @@
   };
 
   const COLLECTIONS_PAGE_SIZE = 8;
+  const ROYAL_PAGE_SIZE = 3;
 
   const state = {
     lang: localStorage.getItem(STORAGE_KEYS.lang) || "en",
@@ -19,6 +20,7 @@
     activeFabric: "all",
     activeColor: "all",
     collectionPage: 1,
+    royalPage: 1,
     galleryFilter: "all",
     heroIndex: 0,
     heroPaused: false,
@@ -356,13 +358,116 @@
     }
   }
 
+  function buildCardOffersHtml(item, isRoyal = false) {
+    const priceText = loc(item.price);
+    const freeSareeText = loc(item.freeSaree);
+    const discountText = loc(item.discount);
+    if (!priceText && !freeSareeText && !discountText) return "";
+
+    const priceClass = isRoyal ? "card-price-tag card-price-tag--royal" : "card-price-tag";
+    const freeClass = isRoyal ? "card-offer-tag card-offer-tag--free card-offer-tag--royal" : "card-offer-tag card-offer-tag--free";
+    const discClass = isRoyal ? "card-offer-tag card-offer-tag--discount card-offer-tag--royal" : "card-offer-tag card-offer-tag--discount";
+
+    return `
+      <div class="card-offer-strip">
+        ${priceText ? `<span class="${priceClass}">${priceText}</span>` : ""}
+        ${freeSareeText ? `<span class="${freeClass}">${freeSareeText}</span>` : ""}
+        ${discountText ? `<span class="${discClass}">${discountText}</span>` : ""}
+      </div>
+    `;
+  }
+
+  function renderPaginationControls({
+    navId,
+    prevId,
+    nextId,
+    numbersId,
+    statusId,
+    currentPage,
+    totalPages,
+    totalItems,
+    startIdx,
+    endIdx,
+    ariaLabelPrefix,
+    onPageChange
+  }) {
+    const navEl = document.getElementById(navId);
+    const prevBtn = document.getElementById(prevId);
+    const nextBtn = document.getElementById(nextId);
+    const numbersEl = document.getElementById(numbersId);
+    const statusEl = document.getElementById(statusId);
+    if (!navEl || !prevBtn || !nextBtn || !numbersEl || !statusEl) return;
+
+    if (totalItems === 0) {
+      navEl.hidden = true;
+      return;
+    }
+
+    navEl.hidden = false;
+    prevBtn.disabled = currentPage <= 1;
+    nextBtn.disabled = currentPage >= totalPages;
+
+    prevBtn.onclick = () => {
+      if (currentPage > 1) onPageChange(currentPage - 1);
+    };
+    nextBtn.onclick = () => {
+      if (currentPage < totalPages) onPageChange(currentPage + 1);
+    };
+
+    numbersEl.innerHTML = "";
+    buildPageSequence(currentPage, totalPages).forEach((entry) => {
+      if (entry === "...") {
+        const dots = document.createElement("span");
+        dots.className = "page-ellipsis";
+        dots.textContent = "…";
+        dots.setAttribute("aria-hidden", "true");
+        numbersEl.appendChild(dots);
+        return;
+      }
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isCurrent = entry === currentPage;
+      btn.className = `page-num-btn${isCurrent ? " is-active" : ""}`;
+      btn.textContent = String(entry);
+      btn.setAttribute("aria-label", `${ariaLabelPrefix} page ${entry}`);
+      if (isCurrent) btn.setAttribute("aria-current", "page");
+      btn.addEventListener("click", () => {
+        if (entry !== currentPage) onPageChange(entry);
+      });
+      numbersEl.appendChild(btn);
+    });
+
+    statusEl.textContent =
+      state.lang === "ta"
+        ? `பக்கம் ${currentPage} / ${totalPages} • ${startIdx + 1}–${endIdx} (${totalItems})`
+        : `Page ${currentPage} of ${totalPages} • Showing ${startIdx + 1}–${endIdx} of ${totalItems}`;
+  }
+
   /* ==================== THE ROYAL LUXURY COLLECTION ==================== */
+  function navigateRoyalPage(targetPage) {
+    state.royalPage = targetPage;
+    renderRoyalCollection();
+    const grid = document.getElementById("royal-showcase-grid");
+    if (grid && grid.getBoundingClientRect().top < 40) {
+      grid.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
   function renderRoyalCollection() {
     const grid = document.getElementById("royal-showcase-grid");
     if (!grid) return;
     grid.innerHTML = "";
 
-    getRoyalPieces().forEach((piece) => {
+    const pieces = getRoyalPieces();
+    const totalItems = pieces.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / ROYAL_PAGE_SIZE));
+    state.royalPage = Math.min(Math.max(1, state.royalPage), totalPages);
+
+    const startIdx = (state.royalPage - 1) * ROYAL_PAGE_SIZE;
+    const endIdx = Math.min(startIdx + ROYAL_PAGE_SIZE, totalItems);
+    const pageItems = pieces.slice(startIdx, endIdx);
+
+    pageItems.forEach((piece) => {
       const pieceUrl = buildPieceShareUrl(piece);
       const waMsg = `Vanakkam Ezha Designer Studio Karur!\nI am asking about "${loc(piece.name)}" (${piece.code}) from THE ROYAL LUXURY COLLECTION.\nView Design: ${pieceUrl}`;
       const card = document.createElement("article");
@@ -379,7 +484,7 @@
         <div class="royal-card__body">
           <span class="royal-card__code">${piece.code} • ${piece.fabric}</span>
           <h3 class="royal-card__title">${loc(piece.name)}</h3>
-          ${piece.price ? `<div class="card-price-tag card-price-tag--royal">${loc(piece.price)}</div>` : ""}
+          ${buildCardOffersHtml(piece, true)}
           <p class="royal-card__desc">${loc(piece.shortDesc)}</p>
           <p class="royal-card__meta">${loc(piece.workType)}</p>
           <div class="royal-card__actions">
@@ -410,6 +515,22 @@
       card.querySelector("[data-royal-view]").addEventListener("click", () => openDressModal(piece.id));
       grid.appendChild(card);
     });
+
+    renderPaginationControls({
+      navId: "royal-pagination",
+      prevId: "royal-prev-btn",
+      nextId: "royal-next-btn",
+      numbersId: "royal-page-numbers",
+      statusId: "royal-page-status",
+      currentPage: state.royalPage,
+      totalPages,
+      totalItems,
+      startIdx,
+      endIdx,
+      ariaLabelPrefix: "Royal Luxury",
+      onPageChange: navigateRoyalPage
+    });
+    initDirectionalReveals();
   }
 
   /* ==================== MULTI-COLOUR DESIGN COLLECTION ==================== */
@@ -617,56 +738,20 @@
   }
 
   function renderCollectionsPagination(totalItems, totalPages, startIdx, endIdx) {
-    const navEl = document.getElementById("collections-pagination");
-    const prevBtn = document.getElementById("collections-prev-btn");
-    const nextBtn = document.getElementById("collections-next-btn");
-    const numbersEl = document.getElementById("collections-page-numbers");
-    const statusEl = document.getElementById("collections-page-status");
-    if (!navEl || !prevBtn || !nextBtn || !numbersEl || !statusEl) return;
-
-    if (totalItems === 0) {
-      navEl.hidden = true;
-      return;
-    }
-
-    navEl.hidden = false;
-    prevBtn.disabled = state.collectionPage <= 1;
-    nextBtn.disabled = state.collectionPage >= totalPages;
-
-    prevBtn.onclick = () => {
-      if (state.collectionPage > 1) navigateCollectionsPage(state.collectionPage - 1);
-    };
-    nextBtn.onclick = () => {
-      if (state.collectionPage < totalPages) navigateCollectionsPage(state.collectionPage + 1);
-    };
-
-    numbersEl.innerHTML = "";
-    buildPageSequence(state.collectionPage, totalPages).forEach((entry) => {
-      if (entry === "...") {
-        const dots = document.createElement("span");
-        dots.className = "page-ellipsis";
-        dots.textContent = "…";
-        dots.setAttribute("aria-hidden", "true");
-        numbersEl.appendChild(dots);
-        return;
-      }
-      const btn = document.createElement("button");
-      btn.type = "button";
-      const isCurrent = entry === state.collectionPage;
-      btn.className = `page-num-btn${isCurrent ? " is-active" : ""}`;
-      btn.textContent = String(entry);
-      btn.setAttribute("aria-label", `Collections page ${entry}`);
-      if (isCurrent) btn.setAttribute("aria-current", "page");
-      btn.addEventListener("click", () => {
-        if (entry !== state.collectionPage) navigateCollectionsPage(entry);
-      });
-      numbersEl.appendChild(btn);
+    renderPaginationControls({
+      navId: "collections-pagination",
+      prevId: "collections-prev-btn",
+      nextId: "collections-next-btn",
+      numbersId: "collections-page-numbers",
+      statusId: "collections-page-status",
+      currentPage: state.collectionPage,
+      totalPages,
+      totalItems,
+      startIdx,
+      endIdx,
+      ariaLabelPrefix: "Collections",
+      onPageChange: navigateCollectionsPage
     });
-
-    statusEl.textContent =
-      state.lang === "ta"
-        ? `பக்கம் ${state.collectionPage} / ${totalPages} • ${startIdx + 1}–${endIdx} (${totalItems})`
-        : `Page ${state.collectionPage} of ${totalPages} • Showing ${startIdx + 1}–${endIdx} of ${totalItems}`;
   }
 
   function renderLookbook() {
@@ -696,6 +781,7 @@
       const isSaved = state.savedIds.includes(dress.id);
       const pieceUrl = buildPieceShareUrl(dress);
       const waMsg = `Vanakkam Ezha Designer Studio Karur!\nI am interested in "${loc(dress.name)}" (${dress.code}, ${dress.fabric}). Could you share custom options and timelines?\nView Design: ${pieceUrl}`;
+      const fabricColorLine = [dress.fabric, dress.color].filter(Boolean).join(" • ");
 
       const card = document.createElement("article");
       card.className = "dress-card";
@@ -714,9 +800,9 @@
           </button>
         </div>
         <div class="dress-card__body">
-          <span class="dress-card__fabric">${dress.fabric} • ${dress.color}</span>
+          ${fabricColorLine ? `<span class="dress-card__fabric">${fabricColorLine}</span>` : ""}
           <h3 class="dress-card__title">${loc(dress.name)}</h3>
-          ${dress.price ? `<div class="card-price-tag">${loc(dress.price)}</div>` : ""}
+          ${buildCardOffersHtml(dress, false)}
           <p class="dress-card__desc">${loc(dress.shortDesc)}</p>
           <div class="dress-card__actions">
             <button type="button" class="btn btn-primary dress-card__view-btn" data-view-id="${dress.id}">
@@ -766,7 +852,26 @@
   function resolvePhotoColorLabel(imgObj, dress) {
     const raw = (imgObj && imgObj.label ? String(imgObj.label) : "").trim();
     if (raw && !/^angle\s*\d+$/i.test(raw)) return raw;
-    return dress.color || loc(dress.name);
+    return dress.color ? String(dress.color).trim() : "";
+  }
+
+  function updateModalOfferField(pillId, rowId, specId, textValue) {
+    const pill = document.getElementById(pillId);
+    const row = document.getElementById(rowId);
+    const spec = document.getElementById(specId);
+    if (textValue) {
+      if (pill) {
+        pill.textContent = textValue;
+        pill.hidden = false;
+      }
+      if (row && spec) {
+        spec.textContent = textValue;
+        row.hidden = false;
+      }
+    } else {
+      if (pill) pill.hidden = true;
+      if (row) row.hidden = true;
+    }
   }
 
   /* ==================== DRESS DETAIL MODAL (UPLOADED COLOURS ONLY + DEEP LINKING) ==================== */
@@ -799,12 +904,16 @@
       zoomStage.classList.remove("is-zoomed");
       mainImg.style.filter = "";
       mainImg.src = imgObj.src;
-      mainImg.alt = imgObj.alt || `${loc(dress.name)} — ${labelText}`;
+      mainImg.alt = imgObj.alt || (labelText ? `${loc(dress.name)} — ${labelText}` : loc(dress.name));
       if (colorBadge) {
-        colorBadge.textContent = labelText;
-        colorBadge.hidden = false;
+        if (labelText) {
+          colorBadge.textContent = labelText;
+          colorBadge.hidden = false;
+        } else {
+          colorBadge.hidden = true;
+        }
       }
-      state.activePairingNote = labelText;
+      state.activePairingNote = labelText || "";
       anglesPanel.querySelectorAll(".detail-thumb-btn").forEach((b, i) => {
         b.classList.toggle("is-active", i === idx);
       });
@@ -815,13 +924,14 @@
     anglesPanel.innerHTML = "";
     dress.images.forEach((imgObj, idx) => {
       const labelText = resolvePhotoColorLabel(imgObj, dress);
+      const thumbLabel = labelText || `Photo ${idx + 1}`;
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `detail-thumb-btn${idx === 0 ? " is-active" : ""}`;
-      btn.setAttribute("aria-label", `View ${labelText}`);
+      btn.setAttribute("aria-label", `View ${thumbLabel}`);
       btn.innerHTML = `
-        <img src="${imgObj.src}" alt="${labelText}" />
-        <span>${labelText}</span>
+        <img src="${imgObj.src}" alt="${thumbLabel}" />
+        ${labelText ? `<span>${labelText}</span>` : ""}
       `;
       btn.addEventListener("click", () => selectMainImage(imgObj, labelText, idx));
       anglesPanel.appendChild(btn);
@@ -946,26 +1056,14 @@
     document.getElementById("modal-dress-code").textContent = dress.code;
     document.getElementById("modal-dress-name").textContent = loc(dress.name);
 
-    const pricePill = document.getElementById("modal-dress-price");
-    const priceRow = document.getElementById("modal-price-row");
-    const priceSpec = document.getElementById("modal-dress-price-spec");
-    const formattedPrice = loc(dress.price);
-    if (formattedPrice) {
-      if (pricePill) {
-        pricePill.textContent = formattedPrice;
-        pricePill.hidden = false;
-      }
-      if (priceRow && priceSpec) {
-        priceSpec.textContent = formattedPrice;
-        priceRow.hidden = false;
-      }
-    } else {
-      if (pricePill) pricePill.hidden = true;
-      if (priceRow) priceRow.hidden = true;
-    }
+    updateModalOfferField("modal-dress-price", "modal-price-row", "modal-dress-price-spec", loc(dress.price));
+    updateModalOfferField("modal-dress-free-saree", "modal-free-saree-row", "modal-dress-free-saree-spec", loc(dress.freeSaree));
+    updateModalOfferField("modal-dress-discount", "modal-discount-row", "modal-dress-discount-spec", loc(dress.discount));
 
     document.getElementById("modal-dress-desc").textContent = loc(dress.shortDesc);
-    document.getElementById("modal-dress-fabric").textContent = `${dress.fabric} (${dress.color})`;
+    document.getElementById("modal-dress-fabric").textContent = dress.color
+      ? `${dress.fabric} (${dress.color})`
+      : dress.fabric;
     document.getElementById("modal-dress-work").textContent = loc(dress.workType);
 
     const goldRow = document.getElementById("modal-gold-row");

@@ -4731,3 +4731,271 @@ textarea {
     font-size: 0.82rem;
   }
 }
+
+/* ==========================================================================
+   FREE SAREE & DISCOUNT OFFER BADGES, ROYAL PAGINATION & MOBILE 2-COL GRID
+   ========================================================================== */
+.card-offer-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.45rem;
+  margin-bottom: 0.5rem;
+}
+
+.card-offer-strip .card-price-tag {
+  margin-bottom: 0;
+}
+
+.card-offer-tag {
+  display: inline-block;
+  padding: 0.2rem 0.62rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+}
+
+.card-offer-tag--free {
+  background: rgba(15, 107, 107, 0.12);
+  border: 1px solid var(--color-teal);
+  color: var(--color-teal-dark);
+}
+
+.card-offer-tag--discount {
+  background: rgba(242, 165, 22, 0.16);
+  border: 1px solid #C87B0A;
+  color: #8E4B04;
+}
+
+.card-offer-tag--royal.card-offer-tag--free {
+  background: rgba(15, 107, 107, 0.32);
+  border-color: #5EC2C2;
+  color: #DDF7F7;
+}
+
+.card-offer-tag--royal.card-offer-tag--discount {
+  background: rgba(242, 165, 22, 0.22);
+  border-color: #F4C45D;
+  color: #FFE9B3;
+}
+
+.detail-offer-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.7rem;
+}
+
+.detail-offer-strip .detail-price-pill {
+  margin-bottom: 0;
+}
+
+.detail-offer-pill {
+  display: inline-block;
+  padding: 0.28rem 0.8rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.detail-offer-pill[hidden] {
+  display: none;
+}
+
+.detail-offer-pill--free {
+  background: rgba(15, 107, 107, 0.12);
+  border: 1px solid var(--color-teal);
+  color: var(--color-teal-dark);
+}
+
+.detail-offer-pill--discount {
+  background: rgba(242, 165, 22, 0.16);
+  border: 1px solid #C87B0A;
+  color: #8E4B04;
+}
+
+/* Royal Luxury Pagination + Bottom CTA */
+.collections-pagination--royal {
+  margin-top: 2.2rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid rgba(201, 162, 75, 0.38);
+}
+
+.collections-pagination--royal .page-nav-btn {
+  background: rgba(43, 10, 16, 0.78);
+  border-color: rgba(232, 202, 130, 0.7);
+  color: #F4DFB2;
+}
+
+.collections-pagination--royal .page-nav-btn:hover:not(:disabled) {
+  background: #D4AF5A;
+  border-color: #E8CA82;
+  color: #2B0A10;
+}
+
+.collections-pagination--royal .page-num-btn {
+  background: rgba(43, 10, 16, 0.72);
+  border-color: rgba(232, 202, 130, 0.45);
+  color: #F4DFB2;
+}
+
+.collections-pagination--royal .page-num-btn.is-active {
+  background: #D4AF5A;
+  border-color: #E8CA82;
+  color: #2B0A10;
+}
+
+.collections-pagination--royal .page-num-btn:hover:not(.is-active) {
+  border-color: #E8CA82;
+  color: #FFF4D6;
+}
+
+.collections-pagination--royal .page-status,
+.collections-pagination--royal .page-ellipsis {
+  color: rgba(244, 223, 178, 0.85);
+}
+
+.royal-bottom-cta {
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: center;
+}
+
+/* Mobile Landing Page — Compact 2-Column Amazon-Style Collections Grid */
+@media (max-width: 767px) {
+  #collections .lookbook-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  #collections .dress-card {
+    border-radius: 10px;
+    min-width: 0;
+  }
+
+  #collections .dress-card:hover {
+    transform: none;
+  }
+
+  #collections .dress-card__media {
+    aspect-ratio: 4 / 3;
+  }
+
+  #collections .dress-card__media img {
+    object-fit: cover;
+    object-position: center 20%;
+  }
+
+  #collections .dress-card__cat-tag {
+    top: 0.35rem;
+    left: 0.35rem;
+    padding: 0.14rem 0.42rem;
+    font-size: 0.58rem;
+    max-width: calc(100% - 2.3rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #collections .dress-card__save-btn {
+    top: 0.32rem;
+    right: 0.32rem;
+    width: 28px;
+    height: 28px;
+    font-size: 0.84rem;
+  }
+
+  #collections .dress-card__body {
+    padding: 0.5rem 0.52rem 0.55rem;
+  }
+
+  #collections .dress-card__fabric {
+    font-size: 0.58rem;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.15rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #collections .dress-card__title {
+    font-size: 0.9rem;
+    line-height: 1.15;
+    margin: 0 0 0.25rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  #collections .card-offer-strip {
+    gap: 0.22rem;
+    margin-bottom: 0.28rem;
+  }
+
+  #collections .card-price-tag,
+  #collections .card-offer-tag {
+    font-size: 0.64rem;
+    padding: 0.12rem 0.4rem;
+    line-height: 1.25;
+  }
+
+  #collections .dress-card__desc {
+    font-size: 0.7rem;
+    line-height: 1.28;
+    margin: 0 0 0.42rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  #collections .dress-card__actions {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 0.28rem;
+    margin-top: auto;
+  }
+
+  #collections .dress-card__view-btn,
+  #collections .dress-card__wa-btn {
+    min-height: 30px;
+    padding: 0.25rem 0.32rem;
+    font-size: 0.65rem;
+    border-radius: 999px;
+    white-space: nowrap;
+    justify-content: center;
+  }
+
+  #collections .dress-card__wa-btn .wa-svg-icon {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 400px) {
+  #collections .dress-card__media {
+    aspect-ratio: 3 / 2;
+  }
+
+  #collections .dress-card__actions {
+    grid-template-columns: 1fr;
+    gap: 0.24rem;
+  }
+
+  #collections .dress-card__view-btn,
+  #collections .dress-card__wa-btn {
+    width: 100%;
+    min-height: 28px;
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 360px) {
+  #collections .lookbook-grid {
+    gap: 0.45rem;
+  }
+}
