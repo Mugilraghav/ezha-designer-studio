@@ -8,6 +8,7 @@
   const state = {
     angleImages: [],
     pairingImages: [],
+    ownerTargetFilter: "all",
     ownerCategoryFilter: "all"
   };
 
@@ -282,7 +283,23 @@
     return dict[cat.key] || cat.id;
   }
 
-  function renderOwnerCategoryFilter(allCards) {
+  function renderOwnerTargetFilter(allCards) {
+    const select = document.getElementById("owner-filter-target");
+    if (!select) return;
+    const total = allCards.length;
+    const mainCount = allCards.filter((c) => c.target !== "royal").length;
+    const royalCount = allCards.filter((c) => c.target === "royal").length;
+    select.innerHTML = `
+      <option value="all">All Pages — Signature + Royal (${total})</option>
+      <option value="collections">Signature Collections (${mainCount})</option>
+      <option value="royal">Royal Luxury Collection (${royalCount})</option>
+    `;
+    select.value = ["all", "collections", "royal"].includes(state.ownerTargetFilter)
+      ? state.ownerTargetFilter
+      : "all";
+  }
+
+  function renderOwnerCategoryFilter(targetCards) {
     const select = document.getElementById("owner-filter-category");
     if (!select) return;
 
@@ -291,8 +308,8 @@
     categories.forEach((cat) => {
       const count =
         cat.id === "all"
-          ? allCards.length
-          : allCards.filter(({ item }) => item.category === cat.id).length;
+          ? targetCards.length
+          : targetCards.filter(({ item }) => item.category === cat.id).length;
       const opt = document.createElement("option");
       opt.value = cat.id;
       opt.textContent = `${cat.icon}  ${getCategoryDisplayName(cat)} (${count} ${count === 1 ? "piece" : "pieces"})`;
@@ -303,20 +320,44 @@
       : "all";
   }
 
-  function renderOwnerList() {
-    const list = document.getElementById("owner-items-list");
-    const countEl = document.getElementById("owner-results-count");
+  function getFilteredEditableCards() {
     const allCards = getAllEditableWebsiteCards();
-    renderOwnerCategoryFilter(allCards);
+    const targetFiltered =
+      state.ownerTargetFilter === "all"
+        ? allCards
+        : allCards.filter(({ target }) =>
+            state.ownerTargetFilter === "royal" ? target === "royal" : target !== "royal"
+          );
 
     const cards =
       state.ownerCategoryFilter === "all"
-        ? allCards
-        : allCards.filter(({ item }) => item.category === state.ownerCategoryFilter);
+        ? targetFiltered
+        : targetFiltered.filter(({ item }) => item.category === state.ownerCategoryFilter);
+
+    return { allCards, targetFiltered, cards };
+  }
+
+  function renderOwnerList() {
+    const list = document.getElementById("owner-items-list");
+    const countEl = document.getElementById("owner-results-count");
+    const bulkScopeEl = document.getElementById("owner-bulk-scope");
+    const { allCards, targetFiltered, cards } = getFilteredEditableCards();
+    renderOwnerTargetFilter(allCards);
+    renderOwnerCategoryFilter(targetFiltered);
 
     if (countEl) {
       countEl.textContent = `${cards.length} ${cards.length === 1 ? "piece" : "pieces"}`;
     }
+    if (bulkScopeEl) {
+      bulkScopeEl.textContent =
+        cards.length === 0
+          ? "No pieces match the selected filter"
+          : `Ready to update ${cards.length} filtered ${cards.length === 1 ? "piece" : "pieces"}`;
+    }
+
+    document.querySelectorAll(".owner-bulk-btn").forEach((btn) => {
+      btn.disabled = cards.length === 0;
+    });
 
     list.innerHTML = "";
 
@@ -422,8 +463,15 @@
 
     document.getElementById("cancel-edit-btn").addEventListener("click", resetCardEditorToCreate);
 
+    const ownerTargetSelect = document.getElementById("owner-filter-target");
     const ownerFilterSelect = document.getElementById("owner-filter-category");
     const ownerResetBtn = document.getElementById("owner-reset-filter-btn");
+    if (ownerTargetSelect) {
+      ownerTargetSelect.addEventListener("change", (e) => {
+        state.ownerTargetFilter = e.target.value;
+        renderOwnerList();
+      });
+    }
     if (ownerFilterSelect) {
       ownerFilterSelect.addEventListener("change", (e) => {
         state.ownerCategoryFilter = e.target.value;
@@ -432,8 +480,115 @@
     }
     if (ownerResetBtn) {
       ownerResetBtn.addEventListener("click", () => {
+        state.ownerTargetFilter = "all";
         state.ownerCategoryFilter = "all";
         renderOwnerList();
+      });
+    }
+
+    async function applyBulkOfferField(fieldKey, rawValue, offerLabel) {
+      const statusEl = document.getElementById("bulk-offer-status");
+      const { cards } = getFilteredEditableCards();
+      const val = String(rawValue || "").trim();
+
+      if (!cards.length) {
+        if (statusEl) {
+          statusEl.hidden = false;
+          statusEl.classList.add("is-error");
+          statusEl.textContent = "No filtered pieces available to update.";
+        }
+        return;
+      }
+
+      const bulkBtns = Array.from(document.querySelectorAll(".owner-bulk-btn"));
+      bulkBtns.forEach((b) => {
+        b.disabled = true;
+      });
+      if (statusEl) {
+        statusEl.hidden = false;
+        statusEl.classList.remove("is-error");
+        statusEl.textContent = `Updating ${offerLabel} across ${cards.length} filtered piece(s)...`;
+      }
+
+      try {
+        for (const { item, target, isBuiltin } of cards) {
+          const updatedPayload = {
+            ...item,
+            id: item.id,
+            target,
+            [fieldKey]: val
+          };
+          await window.EZHA_STORAGE.upsertCollectionRecord({
+            id: item.id,
+            target,
+            isBuiltin,
+            data: updatedPayload
+          });
+        }
+        renderOwnerList();
+        if (statusEl) {
+          statusEl.hidden = false;
+          statusEl.classList.remove("is-error");
+          statusEl.textContent = val
+            ? `Applied "${val}" (${offerLabel}) to ${cards.length} filtered piece(s) live!`
+            : `Cleared ${offerLabel} on ${cards.length} filtered piece(s) live!`;
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.hidden = false;
+          statusEl.classList.add("is-error");
+          statusEl.textContent = err && err.message ? err.message : `Failed to update ${offerLabel}.`;
+        }
+      } finally {
+        renderOwnerList();
+      }
+    }
+
+    const bulkApplyDiscBtn = document.getElementById("bulk-apply-discount-btn");
+    const bulkClearDiscBtn = document.getElementById("bulk-clear-discount-btn");
+    const bulkApplyFreeBtn = document.getElementById("bulk-apply-free-btn");
+    const bulkClearFreeBtn = document.getElementById("bulk-clear-free-btn");
+
+    if (bulkApplyDiscBtn) {
+      bulkApplyDiscBtn.addEventListener("click", () => {
+        const val = document.getElementById("bulk-discount-input").value.trim();
+        if (!val) {
+          const st = document.getElementById("bulk-offer-status");
+          if (st) {
+            st.hidden = false;
+            st.classList.add("is-error");
+            st.textContent = "Please enter a discount offer first (or click Clear to remove).";
+          }
+          return;
+        }
+        applyBulkOfferField("discount", val, "Discount Offer");
+      });
+    }
+    if (bulkClearDiscBtn) {
+      bulkClearDiscBtn.addEventListener("click", () => {
+        document.getElementById("bulk-discount-input").value = "";
+        applyBulkOfferField("discount", "", "Discount Offer");
+      });
+    }
+    if (bulkApplyFreeBtn) {
+      bulkApplyFreeBtn.addEventListener("click", () => {
+        const val = document.getElementById("bulk-free-saree-input").value.trim();
+        if (!val) {
+          const st = document.getElementById("bulk-offer-status");
+          if (st) {
+            st.hidden = false;
+            st.classList.add("is-error");
+            st.textContent = "Please enter a Free Gift / Free Saree text first (or click Clear to remove).";
+          }
+          return;
+        }
+        applyBulkOfferField("freeSaree", val, "Free Gift / Saree");
+      });
+    }
+    if (bulkClearFreeBtn) {
+      bulkClearFreeBtn.addEventListener("click", () => {
+        document.getElementById("bulk-free-saree-input").value = "";
+        applyBulkOfferField("freeSaree", "", "Free Gift / Saree");
       });
     }
 

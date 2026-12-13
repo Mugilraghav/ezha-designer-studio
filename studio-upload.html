@@ -17,7 +17,7 @@
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="css/styles.css?v=20261213d" />
+  <link rel="stylesheet" href="css/styles.css?v=20261213e" />
 </head>
 <body>
   <header class="site-header">
@@ -239,11 +239,19 @@
             <div class="builder-box">
               <h2 style="font-family:var(--font-serif); color:var(--color-maroon); margin-top:0; margin-bottom:0.35rem;">All Website Collection Images</h2>
               <p style="font-size:0.84rem; color:var(--color-text-muted); margin-top:0;">
-                Filter by collection category, edit prices, or click <strong>Edit / Replace Images</strong> to update photos live.
+                Filter by Signature or Royal Luxury page and category, apply discounts or free gifts in bulk, or click <strong>Edit / Replace Images</strong>.
               </p>
               <div class="filter-bar owner-filter-bar" aria-label="Filter owner collections">
                 <div class="filter-group filter-group--category">
-                  <label for="owner-filter-category">Collection</label>
+                  <label for="owner-filter-target">Collection Page</label>
+                  <select id="owner-filter-target" class="filter-select" aria-label="Filter between Signature Collection and Royal Luxury">
+                    <option value="all">All Pages (Signature + Royal)</option>
+                    <option value="collections">Signature Collections</option>
+                    <option value="royal">Royal Luxury Collection</option>
+                  </select>
+                </div>
+                <div class="filter-group filter-group--category">
+                  <label for="owner-filter-category">Category</label>
                   <select id="owner-filter-category" class="filter-select" aria-label="Filter collections in Owner Studio">
                     <option value="all">❖ All Pieces</option>
                   </select>
@@ -253,6 +261,33 @@
                   <button type="button" class="btn-link" id="owner-reset-filter-btn">Reset filter</button>
                 </div>
               </div>
+
+              <div class="owner-bulk-box" aria-label="Bulk apply discount or free gift to filtered pieces">
+                <div class="owner-bulk-box__head">
+                  <strong>Bulk Apply Offer to Filtered Pieces</strong>
+                  <span id="owner-bulk-scope">Applies to all filtered pieces</span>
+                </div>
+                <div class="owner-bulk-grid">
+                  <div class="owner-bulk-action">
+                    <label for="bulk-discount-input">Discount Offer</label>
+                    <div class="owner-bulk-row">
+                      <input type="text" id="bulk-discount-input" placeholder="e.g. 15% Off / Save ₹1,500" />
+                      <button type="button" id="bulk-apply-discount-btn" class="btn btn-primary owner-bulk-btn">Apply Discount</button>
+                      <button type="button" id="bulk-clear-discount-btn" class="btn btn-outline-dark owner-bulk-btn" title="Remove discount from filtered pieces">Clear</button>
+                    </div>
+                  </div>
+                  <div class="owner-bulk-action">
+                    <label for="bulk-free-saree-input">Free Gift / Free Saree</label>
+                    <div class="owner-bulk-row">
+                      <input type="text" id="bulk-free-saree-input" placeholder="e.g. Free Plain Silk Saree" />
+                      <button type="button" id="bulk-apply-free-btn" class="btn btn-primary owner-bulk-btn">Apply Free Gift</button>
+                      <button type="button" id="bulk-clear-free-btn" class="btn btn-outline-dark owner-bulk-btn" title="Remove free gift from filtered pieces">Clear</button>
+                    </div>
+                  </div>
+                </div>
+                <div id="bulk-offer-status" class="form-feedback" hidden></div>
+              </div>
+
               <div class="owner-items-list" id="owner-items-list"></div>
             </div>
           </div>
@@ -262,9 +297,9 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/storage.js?v=20261213c"></script>
-  <script src="js/i18n.js?v=20261213c"></script>
-  <script src="js/data.js?v=20261213c"></script>
-  <script src="js/upload.js?v=20261213c"></script>
+  <script src="js/storage.js?v=20261213e"></script>
+  <script src="js/i18n.js?v=20261213e"></script>
+  <script src="js/data.js?v=20261213e"></script>
+  <script src="js/upload.js?v=20261213e"></script>
 </body>
 </html>

@@ -19,6 +19,7 @@
     activeOccasion: "all",
     activeFabric: "all",
     activeColor: "all",
+    activeSort: "default",
     collectionPage: 1,
     royalPage: 1,
     galleryFilter: "all",
@@ -700,14 +701,37 @@
     });
   }
 
+  function parseNumericPrice(item) {
+    const raw = loc(item && item.price);
+    if (!raw) return null;
+    const match = raw.replace(/,/g, "").match(/\d+(\.\d+)?/);
+    if (!match) return null;
+    const num = Number(match[0]);
+    return Number.isFinite(num) ? num : null;
+  }
+
   function getFilteredDresses() {
-    return getCollectionPieces().filter((dress) => {
+    const filtered = getCollectionPieces().filter((dress) => {
       if (state.activeCategory !== "all" && dress.category !== state.activeCategory) return false;
       if (state.activeOccasion !== "all" && dress.occasion !== state.activeOccasion) return false;
       if (state.activeFabric !== "all" && dress.fabric !== state.activeFabric) return false;
       if (state.activeColor !== "all" && dress.color !== state.activeColor) return false;
       return true;
     });
+
+    if (state.activeSort === "price-asc" || state.activeSort === "price-desc") {
+      const asc = state.activeSort === "price-asc";
+      return filtered.slice().sort((a, b) => {
+        const pa = parseNumericPrice(a);
+        const pb = parseNumericPrice(b);
+        if (pa === null && pb === null) return 0;
+        if (pa === null) return 1;
+        if (pb === null) return -1;
+        return asc ? pa - pb : pb - pa;
+      });
+    }
+
+    return filtered;
   }
 
   function buildPageSequence(current, total) {
@@ -893,15 +917,14 @@
 
     if (!modal || !zoomStage || !mainImg) return;
 
-    zoomStage.classList.remove("is-zoomed");
-    mainImg.style.transformOrigin = "center center";
+    resetDetailZoom();
     mainImg.style.filter = "";
     mainImg.src = dress.images[0].src;
     mainImg.alt = dress.images[0].alt || loc(dress.name);
     if (colorBadge) colorBadge.hidden = true;
 
     function selectMainImage(imgObj, labelText, idx) {
-      zoomStage.classList.remove("is-zoomed");
+      resetDetailZoom();
       mainImg.style.filter = "";
       mainImg.src = imgObj.src;
       mainImg.alt = imgObj.alt || (labelText ? `${loc(dress.name)} — ${labelText}` : loc(dress.name));
@@ -956,7 +979,7 @@
 
     function applyColorSelection(pairIdx) {
       if (pairIdx < 0 || !pairings[pairIdx]) return;
-      zoomStage.classList.remove("is-zoomed");
+      resetDetailZoom();
       dotsWrap.querySelectorAll(".detail-dot-btn").forEach((d, i) => d.classList.toggle("is-active", i === pairIdx));
       scrollRow.querySelectorAll(".detail-color-card").forEach((c, i) => c.classList.toggle("is-active", i === pairIdx));
 
@@ -1013,21 +1036,24 @@
         ? dress.images.findIndex((imgObj) => resolvePhotoColorLabel(imgObj, dress).trim().toLowerCase() === normalizedTarget)
         : -1;
 
+    function setColorsToggleUI(showColors) {
+      colorsPanel.hidden = !showColors;
+      anglesPanel.hidden = showColors;
+      if (!tabColors) return;
+      tabColors.classList.toggle("is-active", showColors);
+      tabColors.setAttribute("aria-pressed", String(showColors));
+      tabColors.textContent = showColors ? t("detail.tabBack") : t("detail.tabColors");
+    }
+
     if (tabColors) {
       const hasUploadedColors = pairings.length > 0;
       tabColors.hidden = !hasUploadedColors;
 
       if (hasUploadedColors && matchedPairingIdx >= 0) {
-        colorsPanel.hidden = false;
-        anglesPanel.hidden = true;
-        tabColors.classList.add("is-active");
-        tabColors.setAttribute("aria-pressed", "true");
+        setColorsToggleUI(true);
         applyColorSelection(matchedPairingIdx);
       } else {
-        tabColors.classList.remove("is-active");
-        tabColors.setAttribute("aria-pressed", "false");
-        anglesPanel.hidden = false;
-        colorsPanel.hidden = true;
+        setColorsToggleUI(false);
         if (matchedImageIdx >= 0) {
           const matchedImg = dress.images[matchedImageIdx];
           selectMainImage(matchedImg, resolvePhotoColorLabel(matchedImg, dress), matchedImageIdx);
@@ -1036,15 +1062,10 @@
 
       tabColors.onclick = () => {
         if (!hasUploadedColors) return;
-        const showColors = colorsPanel.hidden;
-        colorsPanel.hidden = !showColors;
-        anglesPanel.hidden = showColors;
-        tabColors.classList.toggle("is-active", showColors);
-        tabColors.setAttribute("aria-pressed", String(showColors));
+        setColorsToggleUI(colorsPanel.hidden);
       };
     } else {
-      anglesPanel.hidden = false;
-      colorsPanel.hidden = true;
+      setColorsToggleUI(false);
       if (matchedImageIdx >= 0) {
         const matchedImg = dress.images[matchedImageIdx];
         selectMainImage(matchedImg, resolvePhotoColorLabel(matchedImg, dress), matchedImageIdx);
@@ -1156,10 +1177,19 @@
   function closeDressModal() {
     const modal = document.getElementById("dress-modal");
     if (!modal) return;
+    resetDetailZoom();
     modal.hidden = true;
     document.body.style.overflow = "";
     state.activeDressId = null;
     syncModalUrl(null, "");
+  }
+
+  let zoomController = null;
+
+  function resetDetailZoom() {
+    if (zoomController && typeof zoomController.reset === "function") {
+      zoomController.reset();
+    }
   }
 
   function setupDetailZoom() {
@@ -1167,21 +1197,157 @@
     const img = document.getElementById("detail-main-img");
     if (!stage || !img) return;
 
-    stage.addEventListener("click", () => {
-      stage.classList.toggle("is-zoomed");
-    });
+    const zoomInBtn = document.getElementById("zoom-in-btn");
+    const zoomOutBtn = document.getElementById("zoom-out-btn");
+    const zoomHint = document.getElementById("zoom-hint");
 
-    stage.addEventListener("mousemove", (e) => {
-      if (!stage.classList.contains("is-zoomed")) return;
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
+    let dragging = false;
+    let moved = false;
+    let activePointerId = null;
+    let startClientX = 0;
+    let startClientY = 0;
+    let startPanX = 0;
+    let startPanY = 0;
+
+    function clampPan(x, y, s) {
       const rect = stage.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 100;
-      const y = ((e.clientY - rect.top) / rect.height) * 100;
-      img.style.transformOrigin = `${x}% ${y}%`;
+      const maxX = Math.max(0, (rect.width * (s - 1)) / 2);
+      const maxY = Math.max(0, (rect.height * (s - 1)) / 2);
+      return {
+        x: Math.min(maxX, Math.max(-maxX, x)),
+        y: Math.min(maxY, Math.max(-maxY, y))
+      };
+    }
+
+    function applyTransform() {
+      const clamped = clampPan(panX, panY, scale);
+      panX = clamped.x;
+      panY = clamped.y;
+      img.style.transformOrigin = "center center";
+      img.style.transform = scale > 1 ? `translate3d(${panX}px, ${panY}px, 0) scale(${scale})` : "";
+      stage.classList.toggle("is-zoomed", scale > 1);
+      if (zoomOutBtn) zoomOutBtn.hidden = scale <= 1;
+      if (zoomInBtn) zoomInBtn.disabled = scale >= 2.6;
+      if (zoomHint) {
+        zoomHint.textContent = scale > 1 ? t("detail.zoomHintActive") : t("detail.zoomHint");
+      }
+    }
+
+    function setZoom(nextScale, focusClientX, focusClientY) {
+      const targetScale = Math.min(2.6, Math.max(1, nextScale));
+      if (targetScale === 1) {
+        scale = 1;
+        panX = 0;
+        panY = 0;
+      } else {
+        if (scale === 1 && typeof focusClientX === "number" && typeof focusClientY === "number") {
+          const rect = stage.getBoundingClientRect();
+          const offsetX = rect.left + rect.width / 2 - focusClientX;
+          const offsetY = rect.top + rect.height / 2 - focusClientY;
+          panX = offsetX * (targetScale - 1);
+          panY = offsetY * (targetScale - 1);
+        }
+        scale = targetScale;
+      }
+      applyTransform();
+    }
+
+    img.addEventListener("dragstart", (e) => e.preventDefault());
+
+    if (zoomInBtn) {
+      zoomInBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (scale < 1.8) setZoom(1.85);
+        else setZoom(2.6);
+      });
+    }
+
+    if (zoomOutBtn) {
+      zoomOutBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (scale > 2.0) setZoom(1.85);
+        else setZoom(1);
+      });
+    }
+
+    stage.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".detail-zoom-btn")) return;
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+      activePointerId = e.pointerId;
+      dragging = scale > 1;
+      moved = false;
+      startClientX = e.clientX;
+      startClientY = e.clientY;
+      startPanX = panX;
+      startPanY = panY;
+      if (dragging) {
+        img.classList.add("is-dragging");
+        stage.classList.add("is-grabbing");
+        if (stage.setPointerCapture) {
+          try {
+            stage.setPointerCapture(e.pointerId);
+          } catch {
+            // Ignore capture errors
+          }
+        }
+      }
     });
 
-    stage.addEventListener("mouseleave", () => {
-      img.style.transformOrigin = "center center";
+    stage.addEventListener("pointermove", (e) => {
+      if (activePointerId !== e.pointerId) return;
+      const dx = e.clientX - startClientX;
+      const dy = e.clientY - startClientY;
+      if (Math.hypot(dx, dy) > 5) moved = true;
+      if (!dragging || scale <= 1) return;
+      e.preventDefault();
+      panX = startPanX + dx;
+      panY = startPanY + dy;
+      applyTransform();
     });
+
+    function finishPointer(e) {
+      if (activePointerId !== e.pointerId) return;
+      const wasDragging = dragging;
+      const didMove = moved;
+      activePointerId = null;
+      dragging = false;
+      img.classList.remove("is-dragging");
+      stage.classList.remove("is-grabbing");
+
+      if (!didMove && !e.target.closest(".detail-zoom-btn")) {
+        if (wasDragging || scale > 1) {
+          setZoom(1);
+        } else {
+          setZoom(2.2, e.clientX, e.clientY);
+        }
+      }
+    }
+
+    stage.addEventListener("pointerup", finishPointer);
+    stage.addEventListener("pointercancel", finishPointer);
+
+    stage.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setZoom(scale > 1 ? 1 : 2.2);
+      }
+    });
+
+    zoomController = {
+      reset() {
+        scale = 1;
+        panX = 0;
+        panY = 0;
+        dragging = false;
+        activePointerId = null;
+        img.classList.remove("is-dragging");
+        stage.classList.remove("is-grabbing");
+        applyTransform();
+      }
+    };
   }
 
   /* ==================== SAVED TO ENQUIRE SHORTLIST ==================== */
@@ -1704,11 +1870,19 @@
     }
 
     const catSelect = document.getElementById("filter-category");
+    const sortSelect = document.getElementById("filter-sort");
     const occSelect = document.getElementById("filter-occasion");
     const fabSelect = document.getElementById("filter-fabric");
     if (catSelect) {
       catSelect.addEventListener("change", (e) => {
         state.activeCategory = e.target.value;
+        state.collectionPage = 1;
+        renderLookbook();
+      });
+    }
+    if (sortSelect) {
+      sortSelect.addEventListener("change", (e) => {
+        state.activeSort = e.target.value;
         state.collectionPage = 1;
         renderLookbook();
       });
@@ -1733,8 +1907,10 @@
       state.activeOccasion = "all";
       state.activeFabric = "all";
       state.activeColor = "all";
+      state.activeSort = "default";
       state.collectionPage = 1;
       if (catSelect) catSelect.value = "all";
+      if (sortSelect) sortSelect.value = "default";
       if (occSelect) occSelect.value = "all";
       if (fabSelect) fabSelect.value = "all";
       renderCategories();
@@ -1857,6 +2033,11 @@
 
   function refreshAllUI() {
     applyStaticTranslations();
+    const tabColors = document.getElementById("detail-tab-colors");
+    const colorsPanel = document.getElementById("detail-panel-colors");
+    if (tabColors && colorsPanel && !colorsPanel.hidden) {
+      tabColors.textContent = t("detail.tabBack");
+    }
     renderFestiveBanner();
     renderHeroSlides();
     renderRoyalCollection();
